@@ -248,7 +248,7 @@ hr{border-color:rgba(233,220,180,.25)!important}
   <div class="row"><button id="solo">ひとりで遊ぶ</button><button id="host">部屋を作る</button></div>
   <hr style="width:100%;border-color:#456;margin:2px 0">
   <div class="row"><input id="code" placeholder="部屋コード（5文字）" maxlength="5" style="text-transform:uppercase"><button id="join" class="sub" style="flex:.6">参加</button></div>
-  <div class="row"><input id="cloudcode" placeholder="招待コード（固定・4〜24文字）" maxlength="24"><button id="cloud" class="sub" style="flex:.6">☁ クラウドワールド</button></div>
+  <div class="row"><input id="cloudcode" placeholder="招待コード（友達と共有する固定コード）" maxlength="24"><button id="cloud" class="sub" style="flex:.6">☁ みんなのワールド</button></div>
   <div id="msg"></div>
   <div class="help">PC：A/D 移動・Space ジャンプ（長押しで高く）・S 足場を降りる・左クリック 使う・右クリック 調べる/話す・1〜0/ホイール 持ち替え・E 持ち物とクラフト・H 回復薬・J 攻撃（3段コンボ）・Shift 回避・Q 大技・F フック・Tab ミニマップ・M 全体マップ・Esc メニュー<br>スマホ：左側をなぞって移動・ジャンプボタン（押し続けると高く／空中で壁に向かって倒すと壁ずり→ジャンプで壁キック、左右の壁を交互に）・拳ボタンで格闘（押し続けると ジャブ→突き→回し蹴り の3段コンボ）・ブロックをタップ（長押し）すると掘る・何もない所をタップすると持っているブロックを置く・ブーツで回避ダッシュ（無敵）・青い結晶で気弾</div>
 </div></div>
@@ -2356,9 +2356,9 @@ function cloudPut(keep){
 async function startCloud(){
  const code=$('cloudcode').value.trim();
  if(!/^[A-Za-z0-9_-]{4,24}$/.test(code)){menuMsg('招待コードは半角英数字と - _ で4〜24文字にしてください');return}
- if(!CLOUD_DB){menuMsg('クラウドはまだ設定されていません');return}
+ if(!CLOUD_DB){menuMsg('みんなのワールドはまだ設定されていません');return}
  LS.set('tc_cloudcode',code);
- menuMsg('クラウドワールドを読み込み中…');
+ menuMsg('みんなのワールドを読み込み中…');
  let data=null;
  try{const r=await fetch(CLOUD_DB+'/worlds/'+encodeURIComponent(code)+'.json');if(r.ok)data=await r.json()}catch(e){}
  let cloudWorld=null;
@@ -2369,7 +2369,7 @@ async function startCloud(){
  try{peer=new Peer(roomId('C-'+code))}catch(e){menuMsg('通信ライブラリを読み込めませんでした');return}
  let joined=false;
  peer.on('open',()=>{mode='host';myId='host';startGame();
-  announce('☁ クラウドワールド「'+code+'」'+(hadCloud?'の続きから':'を新規作成')+'・あなたがホストです');
+  announce('☁ みんなのワールド「'+code+'」'+(hadCloud?'の続きから':'を新規作成')+'・あなたがホストです');
   if(!hadCloud)cloudPut();
   clearInterval(cloudSaveT);cloudSaveT=setInterval(()=>cloudPut(),30000);});
  peer.on('error',e=>{
