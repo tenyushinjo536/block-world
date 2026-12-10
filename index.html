@@ -3777,20 +3777,24 @@ function loadChar(){
  me.hp=me.maxhp;me.mana=me.maxmana;
 }
 function worldName(){return'ワールド'+slot}
+function genCode(){return Array.from({length:8},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[(Math.random()*32)|0]).join('')}
+function slotCode(i){let c=LS.get('tc_code'+i);if(!c&&readSlot(i)){c=genCode();LS.set('tc_code'+i,c)}return c}
+function issueSlotCode(i){let c=LS.get('tc_code'+i);if(!c){c=genCode();LS.set('tc_code'+i,c)}return c}
 function readSlot(i){try{return JSON.parse(LS.get('tc_w'+i))}catch(e){return null}}
 function renderSlots(){
  let h='';for(let i=1;i<=3;i++){const d=readSlot(i);const m=d&&d.meta;
-  h+='<div class="wslot'+(i===slot?' sel':'')+'" data-s="'+i+'"><b>ワールド'+i+'</b><span>'+(d?((m?m.day+1:1)+'日目・ボス'+(m?m.bosses:0)+'/7'+(m&&m.hm?'・ハードモード':'')):'（新しい世界）')+'</span>'+(d?'<button class="small red del" data-d="'+i+'">削除</button>':'')+'</div>'}
+  const sc=d?slotCode(i):null;
+  h+='<div class="wslot'+(i===slot?' sel':'')+'" data-s="'+i+'"><b>ワールド'+i+'</b><span>'+(d?((m?m.day+1:1)+'日目・ボス'+(m?m.bosses:0)+'/7'+(m&&m.hm?'・ハードモード':'')):'（新しい世界）')+'</span><span style="font-size:11px;opacity:.85">'+(sc?'☁ 招待コード '+sc:'作成すると招待コードが発行されます')+'</span>'+(d?'<button class="small red del" data-d="'+i+'">削除</button>':'')+'</div>'}
  $('wslots').innerHTML=h;
- $('wslots').querySelectorAll('.wslot').forEach(el=>el.onclick=()=>{slot=+el.dataset.s;renderSlots()});
+ $('wslots').querySelectorAll('.wslot').forEach(el=>el.onclick=()=>{slot=+el.dataset.s;renderSlots();const c=slotCode(slot);if(c)$('cloudcode').value=c});
  // confirm() はアプリ内ブラウザで使えないことがあるので、2回タップで削除
- $('wslots').querySelectorAll('.del').forEach(el=>el.onclick=e=>{e.stopPropagation();if(el.dataset.ok){LS.del('tc_w'+el.dataset.d);menuMsg('ワールド'+el.dataset.d+'を削除しました');renderSlots()}else{el.dataset.ok=1;el.textContent='本当に削除？';setTimeout(()=>{if(el.isConnected){delete el.dataset.ok;el.textContent='削除'}},3000)}});
+ $('wslots').querySelectorAll('.del').forEach(el=>el.onclick=e=>{e.stopPropagation();if(el.dataset.ok){LS.del('tc_w'+el.dataset.d);LS.del('tc_code'+el.dataset.d);menuMsg('ワールド'+el.dataset.d+'を削除しました');renderSlots()}else{el.dataset.ok=1;el.textContent='本当に削除？';setTimeout(()=>{if(el.isConnected){delete el.dataset.ok;el.textContent='削除'}},3000)}});
 }
 function prepareWorld(){
  const d=readSlot(slot);
  if(d){d.edits=unflat(d.edits);d.wedits=unflat(d.wedits);d.ledits=unflat(d.ledits);d.edits=[...d.edits];d.wedits=[...d.wedits];d.ledits=[...d.ledits];worldLoad(d);
   npcs=[];for(const n of (d.flags&&d.flags.npcList)||[]){if(!NPCS[n.kind])continue;const q=makeNPC(n.kind,n.x,n.y);q.home=n.home}}
- else{seed=(Math.random()*1e9)|0;edits=new Map();wedits=new Map();ledits=new Map();flags={bosses:{},hm:false,events:{},npcs:{},time:CFG.DAY_TICKS*.12,day:true,dayCount:0};gen();npcs=[]}
+ else{issueSlotCode(slot);seed=(Math.random()*1e9)|0;edits=new Map();wedits=new Map();ledits=new Map();flags={bosses:{},hm:false,events:{},npcs:{},time:CFG.DAY_TICKS*.12,day:true,dayCount:0};gen();npcs=[]}
 }
 function startGame(){
  if(started)return;
@@ -3866,7 +3870,7 @@ setupTitle();titleLoop();
 const qs=new URLSearchParams(location.search);if(qs.get('cloud'))$('cloudcode').value=qs.get('cloud');
 renderSlots();
 $('solo').onclick=()=>{mode='solo';startGame()};
-$('cloud').onclick=()=>startCloud();{let cc=LS.get('tc_cloudcode');if(!cc){cc=Array.from({length:8},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[(Math.random()*32)|0]).join('');LS.set('tc_cloudcode',cc)}$('cloudcode').value=cc}renderCloudHist();
+$('cloud').onclick=()=>startCloud();{const cc=slotCode(slot)||LS.get('tc_cloudcode')||'';$('cloudcode').value=cc}renderCloudHist();
 $('sound').textContent='効果音：'+(soundOn?'オン':'オフ');
 
 </script>
