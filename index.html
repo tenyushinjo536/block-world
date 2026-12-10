@@ -1206,7 +1206,7 @@ function physTick(inp){
  let maxv=CFG.RUN_MAX*(1+stat.speed);
  if(stat.runMax>maxv&&dir&&Math.sign(me.vx)===dir){me.runT++;if(me.runT>40)maxv=stat.runMax}else if(!dir)me.runT=0;
  if(water||lava)maxv*=.5;
- if(dir){me.f=dir;me.vx+=dir*(me.vx*dir<0?CFG.RUN_DEC:CFG.RUN_ACC*(maxv>4?1.5:1));if(Math.abs(me.vx)>maxv&&!(me.dashT>0)&&!(me.ultT>0))me.vx=Math.sign(me.vx)*Math.max(maxv,Math.abs(me.vx)-CFG.RUN_DEC)}
+ if(dir){if(boxHit(me.x,me.y+2,PW,PH,null)||water||lava)me.f=dir;me.vx+=dir*(me.vx*dir<0?CFG.RUN_DEC:CFG.RUN_ACC*(maxv>4?1.5:1));if(Math.abs(me.vx)>maxv&&!(me.dashT>0)&&!(me.ultT>0))me.vx=Math.sign(me.vx)*Math.max(maxv,Math.abs(me.vx)-CFG.RUN_DEC)}
  else if(!(me.dashT>0)&&!(me.ultT>0)){if(Math.abs(me.vx)<=CFG.RUN_DEC)me.vx=0;else me.vx-=Math.sign(me.vx)*CFG.RUN_DEC}
  const onGround=boxHit(me.x,me.y+1,PW,PH,me.y+PH,D);
  if(onGround){me.djumpUsed=false;me.flyT=stat.fly;me.lastWall=0}
