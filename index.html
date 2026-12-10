@@ -1785,8 +1785,7 @@ function hammerAt(it,x,y){
 function placeAt(s,it,x,y){
  const t=it.tile;
  if(get(x,y)!==0)return;
- const near=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const n=get(x+a,y+b);return n!==0&&n!==T.LEAF&&n!==T.TREE})||getW(x,y);
- if(!near)return;
+ // 空中にも置ける（松明・家具など床が要る物は下の条件で制限）
  if(t===T.TORCH&&!solid(x,y+1)&&!solid(x-1,y)&&!solid(x+1,y)&&!getW(x,y))return;
  if(NEEDFLOOR.has(t)&&!solid(x,y+1)&&get(x,y+1)!==T.PLATFORM)return;
  if(t===T.SAPLING&&get(x,y+1)!==T.GRASS&&get(x,y+1)!==T.CGRASS&&get(x,y+1)!==T.SNOW)return;
