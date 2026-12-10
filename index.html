@@ -313,7 +313,7 @@ hr{border-color:rgba(233,220,180,.25)!important}
   <div class="row"><input id="cloudcode" placeholder="招待コード（友達と共有する固定コード）" maxlength="24"><button id="cloud" class="sub" style="flex:.6">☁ みんなのワールド</button></div>
   <div id="cloudhist" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>
   <div id="msg"></div>
-  <div class="help">PC：A/D 移動・Space ジャンプ（長押しで高く）・S 足場を降りる・左クリック 使う・右クリック 調べる/話す・1〜0/ホイール 持ち替え・E 持ち物とクラフト・H 回復薬・J 攻撃（3段コンボ）・Shift 回避・K長押し スマッシュ溜め・L シールド・Q 大技・F フック・Tab ミニマップ・M 全体マップ・Esc メニュー<br>スマホ：左側をなぞって移動・ジャンプボタン（押し続けると高く／空中で壁に向かって倒すと壁ずり→ジャンプで壁キック、左右の壁を交互に）・拳ボタンで格闘（押し続けると ジャブ→突き→回し蹴り の3段コンボ）・ブロックをタップ（長押し）すると掘る・何もない所をタップすると持っているブロックを置く・ブーツで回避ダッシュ（無敵）・青い結晶で気弾</div>
+  <div class="help">PC：A/D 移動・Space ジャンプ（長押しで高く）・S 足場を降りる・左クリック 使う・右クリック 調べる/話す・1〜0/ホイール 持ち替え・E 持ち物とクラフト・H 回復薬・J 攻撃（3段コンボ）・Shift 回避・K長押し スマッシュ溜め・L シールド・上下＋攻撃でアッパー/足払い/メテオ・Q 大技・F フック・Tab ミニマップ・M 全体マップ・Esc メニュー<br>スマホ：左側をなぞって移動・ジャンプボタン（押し続けると高く／空中で壁に向かって倒すと壁ずり→ジャンプで壁キック、左右の壁を交互に）・拳ボタンで格闘（押し続けると ジャブ→突き→回し蹴り の3段コンボ）・ブロックをタップ（長押し）すると掘る・何もない所をタップすると持っているブロックを置く・ブーツで回避ダッシュ（無敵）・青い結晶で気弾</div>
 </div></div></div>
 
 <div id="game" class="hide">
@@ -1353,7 +1353,8 @@ function computeAim(inp){
  target=tx===null?null:{x:tx,y:ty,smart:isSmart,ok:inReach(tx,ty)};
 }
 // ---------- アイテム使用 ----------
-function useTick(inp){
+let lastInp={};
+function useTick(inp){lastInp=inp;
  if(me.useCD>0)me.useCD--;
  if(me.swing){me.swing.t++;meleeHits();if(me.swing.t>=me.swing.dur){if(me.swing.it.fist)me.lastSwingEnd=tick;me.swing=null}}
  skillTick();
@@ -1409,6 +1410,11 @@ function useWeapon(it,dx,dy){
   me.cstep=(tick-(me.lastSwingEnd||-99)<20)?((me.cstep||0)+1)%3:0;
   const fin=me.cstep===2;if(fin)dur=Math.round(dur*1.25);
   swingStart(it,dur);me.swing.mult=fin?1.6:1;me.swing.kbm=fin?2:1;me.swing.fin=fin;me.useCD=dur;
+  // 方向フリック＋攻撃で技が変わる [スマブラ式]
+  const airborne=!boxHit(me.x,me.y+2,PW,PH,null);
+  if(lastInp.atkUp){me.swing.up=true;me.swing.mult=1.35;me.swing.kbm=1.3;me.swing.fin=true;popText(me.x+PW/2,me.y-12,'アッパー！','#9fd8ff')}
+  else if(lastInp.atkDown&&airborne){me.swing.meteor=true;me.swing.mult=1.55;me.swing.kbm=1;me.swing.fin=true;popText(me.x+PW/2,me.y-12,'メテオ！','#ff9a5c',true)}
+  else if(lastInp.atkDown){me.swing.sweep=true;me.swing.mult=1.15;me.swing.kbm=.7;popText(me.x+PW/2,me.y-12,'足払い！','#c8e6a0')}
   if(me.wallKickT>0){me.swing.mult*=1.5;me.swing.kbm=2.5;me.swing.fly=1;me.wallKickT=0;popText(me.x+PW/2,me.y-8,'飛び蹴り！','#FFCD75')}
   me.vx+=me.f*(fin?3.5:1.5);                                    // 踏み込み
   if(fin)shake(2);
@@ -1455,8 +1461,8 @@ function enemyRects(e){
  return[{x:e.x,y:e.y,w:e.w,h:e.h}];
 }
 // ---------- PvP（世界内対人戦）[A] HPが減るほど吹っ飛びが増える。仲間は参加しない ----------
-function pvpSend(to,d,kb,dir,fin){
- const m={t:'pvp',to,d,kb,dir,fin:fin?1:0,from:me.name};
+function pvpSend(to,d,kb,dir,fin,up,meteor,sweep){
+ const m={t:'pvp',to,d,kb,dir,fin:fin?1:0,up:up?1:0,meteor:meteor?1:0,sweep:sweep?1:0,from:me.name};
  if(isHost()){const c=conns.find(x=>x.peer===to);if(c&&c.open)c.send(m)}
  else sendNet(m);
 }
@@ -1466,7 +1472,10 @@ function pvpHurt(m){
  const kbMul=1+(1-ratio)*2.2; // HP満タンで1倍、瀕死で約3.2倍
  const d=hurt(m.d,(m.from||'だれか')+'の拳',m.dir);
  if(d>0&&!stat.noKB){const k=(2.5+(m.kb||3)*.9)*kbMul*(m.fin?1.5:1);
-  me.vx=m.dir*k;me.vy=-(2.2+(m.kb||3)*.45)*kbMul*(m.fin?1.4:1)}
+  if(m.up){me.vx=m.dir*k*.25;me.vy=-(7+(m.kb||3))*kbMul}
+  else if(m.meteor){me.vx=m.dir*k*.2;me.vy=(8+(m.kb||3))*kbMul}
+  else if(m.sweep){me.vx=m.dir*k*.7;me.vy=-1.2;me.stun=Math.max(me.stun||0,36)}
+  else{me.vx=m.dir*k;me.vy=-(2.2+(m.kb||3)*.45)*kbMul*(m.fin?1.4:1)}}
 }
 function meleeHits(){
  const sw=me.swing;if(!sw||!sw.it.fist)return;
@@ -1480,7 +1489,7 @@ function meleeHits(){
     const crit=Math.random()*100<(sw.it.crit||4)+stat.crit;
     let dm=Math.round(weaponDmg(sw.it)*(sw.mult||1));if(crit)dm*=2;
     popText(qx+PW/2,qy,crit?dm+'!':dm,crit?'#FFCD75':'#F4F4F4',crit);sfx('hit');
-    pvpSend(id,dm,sw.it.kb*(sw.kbm||1),sw.dir,sw.fin);
+    pvpSend(id,dm,sw.it.kb*(sw.kbm||1),sw.dir,sw.fin,sw.up,sw.meteor,sw.sweep);
    }}
  }
  for(const e of enemies){
@@ -1488,7 +1497,8 @@ function meleeHits(){
   if(enemyRects(e).some(r=>b.x<r.x+r.w&&b.x+b.w>r.x&&b.y<r.y+r.h&&b.y+b.h>r.y)){
    sw.hit.add(e.id);
    const crit=Math.random()*100<(sw.it.crit||4)+stat.crit;
-   const dm=Math.round(weaponDmg(sw.it)*(sw.mult||1));hitEnemy(e,dm,sw.it.kb*(sw.kbm||1),sw.dir,crit,sw.it.fire);hitstop=Math.min(8,3+Math.floor(dm*.12)+(crit?2:0));   // [根拠あり]同時停止・上限 [推測]数値
+   const dm=Math.round(weaponDmg(sw.it)*(sw.mult||1));hitEnemy(e,dm,sw.it.kb*(sw.kbm||1),sw.dir,crit,sw.it.fire);
+   if(sw.up)e.vy=-9;else if(sw.meteor)e.vy=11;else if(sw.sweep){e.vy=-2;e.slowT=Math.max(e.slowT||0,90)}hitstop=Math.min(8,3+Math.floor(dm*.12)+(crit?2:0));   // [根拠あり]同時停止・上限 [推測]数値
   }
  }
 }
@@ -3824,7 +3834,7 @@ function readInput(){
  const s=sticks;const st=s.r.on&&Math.hypot(s.r.x,s.r.y)>.3;
  const inp={left:keys.KeyA||keys.ArrowLeft||s.l.x<-.3,right:keys.KeyD||keys.ArrowRight||s.l.x>.3,
   jump:keys.Space||keys.KeyW||keys.ArrowUp||tb.jump,down:keys.KeyS||keys.ArrowDown||s.l.y>.6,
-  attack:keys.KeyJ||tb.attack,dig:s.d.on||keys.KeyX,dx:s.d.on?s.d.x:(keys.KeyD?1:keys.KeyA?-1:0),dy:s.d.on?s.d.y:(keys.KeyS?1:keys.KeyW?-1:0),stick:st,sx:s.r.x,sy:s.r.y,pointer:!isTouch||ptr.down,px:ptr.x/zoom+camX,py:ptr.y/zoom+camY,use:ptr.down&&!ptr.right,tap:isTouch&&ptr.down&&!st,fresh:ptr.fresh||(st&&!wasStick)};
+  attack:keys.KeyJ||tb.attack,dig:s.d.on||keys.KeyX,dx:s.d.on?s.d.x:(keys.KeyD?1:keys.KeyA?-1:0),dy:s.d.on?s.d.y:(keys.KeyS?1:keys.KeyW?-1:0),atkUp:keys.ArrowUp||s.l.y<-.6,atkDown:keys.ArrowDown||s.l.y>.6,stick:st,sx:s.r.x,sy:s.r.y,pointer:!isTouch||ptr.down,px:ptr.x/zoom+camX,py:ptr.y/zoom+camY,use:ptr.down&&!ptr.right,tap:isTouch&&ptr.down&&!st,fresh:ptr.fresh||(st&&!wasStick)};
  wasStick=st;ptr.fresh=false;
  if(paused&&mode==='solo')return{};
  return inp;
