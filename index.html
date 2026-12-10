@@ -2834,12 +2834,6 @@ function hud(){
  $('bossbar').classList.toggle('hide',!boss);
  if(boss){$('bossname').textContent=BOSS[boss.type].name;$('bossfill').style.width=Math.max(0,boss.hp/boss.maxhp*100)+'%'}
  $('death').classList.toggle('hide',!me.dead);if(me.dead)$('deathcd').textContent=Math.ceil(me.dead/60)+'秒後に復活';
- if(tick%15===0){const pc=$('pctcards');
-  if(mode==='solo'){if(pc.innerHTML)pc.innerHTML=''}
-  else{const card=(name,hp,maxhp,col)=>{const pct=Math.round((1-Math.max(0,hp)/Math.max(1,maxhp))*150);
-   const c=pct<50?'#fff':pct<100?'#ffd75e':'#ff5040';
-   return '<div class="pctcard"><div class="pn" style="color:'+col+'">'+esc(name)+'</div><div class="pp" style="color:'+c+'">'+pct+'<span style="font-size:16px">%</span></div></div>'};
-   pc.innerHTML=card(me.name,me.hp,me.maxhp,'#f4d98c')+Object.values(players).map(q=>card(q.name||'?',q.hp==null?q.maxhp:q.hp,q.maxhp||100,q.color||'#e8dfc8')).join('')}}
  if(tick%30===0){const st=$('status');const txt=(mode==='solo'?'':'☁ '+(cloudCode||roomCode)+'・'+(Object.keys(players).length+1)+'人 ')+clockStr()+(flags.blood?' 🩸':'')+(flags.slimeRain?' 🟢':'')+(flags.events.goblinsActive?' 🚩残り'+flags.events.goblinLeft:'');
   if(st.dataset.t!==txt){st.dataset.t=txt;st.innerHTML=esc(txt)+(mode!=='solo'?' <button class="small" id="share">招待</button>':'');if($('share'))$('share').onclick=share}}
 }
