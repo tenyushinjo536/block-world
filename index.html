@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1b3a5c">
-<title>ブロックワールド</title>
+<title>KNUCKLE FIST | 掘って、殴って、仲間にして</title>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dotgothic16@5.3.2/index.css">
 <style>
@@ -23,8 +23,8 @@ button.red{background:#B13E53;color:var(--txt);box-shadow:inset 2px 2px 0 #EF7D5
 button.small{font-size:12px;padding:5px 9px}
 input{font-family:inherit;font-size:16px;padding:9px;border-radius:4px;border:2px solid var(--gold2);background:#F4F4F4;color:var(--ink);-webkit-user-select:text;user-select:text}
 /* メニュー */
-#menu{position:fixed;inset:0;display:flex;align-items:safe center;justify-content:center;background:linear-gradient(#29366F,#1A1C2C 70%);z-index:60;overflow:auto;padding:12px}
-.box{margin:auto;background:var(--panel);border:2px solid var(--ink);box-shadow:inset 2px 2px 0 var(--gold),inset -2px -2px 0 var(--gold2),0 0 0 2px var(--gold3);padding:18px;border-radius:4px;width:min(420px,96vw);display:flex;flex-direction:column;gap:9px}
+#menu{position:fixed;inset:0;display:flex;align-items:safe center;justify-content:center;background:linear-gradient(#3E6FB4,#79B5E0 55%,#F2C879);z-index:60;overflow:auto;padding:12px}
+.box{position:relative;z-index:1;margin:auto;background:var(--panel);border:2px solid var(--ink);box-shadow:inset 2px 2px 0 var(--gold),inset -2px -2px 0 var(--gold2),0 0 0 2px var(--gold3);padding:18px;border-radius:4px;width:min(420px,96vw);display:flex;flex-direction:column;gap:9px}
 .box h1{margin:0;font-size:28px;text-align:center;letter-spacing:2px;color:var(--gold);text-shadow:2px 2px 0 var(--gold3),3px 3px 0 var(--ink)}
 .sub2{font-size:12px;color:#cde;text-align:center}
 .slots{display:flex;flex-direction:column;gap:6px}
@@ -145,13 +145,34 @@ input{font-family:inherit;font-size:16px;padding:9px;border-radius:4px;border:2p
 #invbtn{display:none}
 @media (pointer:coarse){#invbtn{display:flex;align-items:center;justify-content:center}}
 .huechip{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.35);padding:0;cursor:pointer;min-width:0}
+.logo{position:relative;text-align:center;padding:12px 0 2px}
+.logo-main{position:relative;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:52px;line-height:.95;letter-spacing:1px;color:#FFCD75;-webkit-text-stroke:2px #5B3413;text-shadow:0 3px 0 #B3541E,0 7px 0 rgba(0,0,0,.22);transform:rotate(-2deg)}
+.logo-sub{margin-top:7px;font-weight:700;letter-spacing:4px;font-size:12px;color:#FFF;text-shadow:1px 1px 0 #5B3413}
+.burst{position:absolute;left:50%;top:-26px;transform:translateX(-50%);color:rgba(255,205,117,.4);font-size:130px;line-height:1;animation:burstPulse 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes burstPulse{0%,100%{transform:translateX(-50%) scale(1) rotate(0deg)}50%{transform:translateX(-50%) scale(1.13) rotate(9deg)}}
+.badges{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.badges span{background:rgba(0,0,0,.3);border:1px solid var(--gold3);border-radius:999px;padding:3px 9px;font-size:11px;color:#FFF}
+.scene{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sun{position:absolute;top:6%;right:8%;width:64px;height:64px;border-radius:50%;background:#FFD94D;box-shadow:0 0 44px 12px rgba(255,217,77,.55)}
+.cloud{position:absolute;left:-150px;background:#FFF;border-radius:999px;opacity:.92}
+.cloud::before,.cloud::after{content:'';position:absolute;background:#FFF;border-radius:50%}
+.cloud::before{width:44px;height:44px;top:-20px;left:14px}
+.cloud::after{width:30px;height:30px;top:-13px;right:12px}
+.c1{top:12%;width:92px;height:26px;animation:drift 52s linear infinite}
+.c2{top:24%;width:64px;height:19px;animation:drift 74s linear infinite;animation-delay:-30s;opacity:.75}
+.c3{top:5%;width:120px;height:32px;animation:drift 96s linear infinite;animation-delay:-64s;opacity:.85}
+@keyframes drift{to{transform:translateX(115vw)}}
+.hill{position:absolute;bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0}
+.h1{left:-12%;width:75%;height:118px;background:#5E9C4F}
+.h2{right:-14%;width:80%;height:84px;background:#4C8A41}
+.grass{position:absolute;left:0;right:0;bottom:0;height:26px;background:repeating-linear-gradient(90deg,#67B356 0 7px,#5AA64A 7px 14px)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="menu"><div class="box">
-  <h1>⛏ ブロックワールド</h1>
-  <div class="sub2">掘って、作って、戦って。友だちと一緒に。</div>
+<div id="menu"><div class="scene"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="hill h1"></div><div class="hill h2"></div><div class="grass"></div></div><div class="box">
+  <div class="logo"><div class="burst">✹</div><div class="logo-main">KNUCKLE<br>FIST</div><div class="logo-sub">DIG. PUNCH. BEFRIEND.</div></div>
+  <div class="badges"><span>👊 3段コンボ＆大技</span><span>🐾 モンスターを仲間に</span><span>👹 ボス7体</span><span>🌐 マルチ対応</span></div>
   <div class="row"><input id="name" placeholder="名前" maxlength="12"><input id="hue" type="range" min="0" max="359" value="20" style="padding:0" title="上着の色"></div>
   <div class="row" style="gap:6px;align-items:center"><span style="font-size:11px;opacity:.85">色:</span><button class="huechip" data-h="0" style="background:hsl(0,65%,52%)" title="赤"></button><button class="huechip" data-h="25" style="background:hsl(25,65%,52%)" title="オレンジ"></button><button class="huechip" data-h="50" style="background:hsl(50,65%,52%)" title="黄"></button><button class="huechip" data-h="120" style="background:hsl(120,65%,52%)" title="緑"></button><button class="huechip" data-h="190" style="background:hsl(190,65%,52%)" title="水色"></button><button class="huechip" data-h="220" style="background:hsl(220,65%,52%)" title="青"></button><button class="huechip" data-h="270" style="background:hsl(270,65%,52%)" title="紫"></button><button class="huechip" data-h="320" style="background:hsl(320,65%,52%)" title="ピンク"></button></div>
   <div class="lbl">ワールドを選ぶ</div>
@@ -2587,7 +2608,7 @@ function hud(){
 function hearts(){const n=Math.ceil(me.maxhp/20);let s='';const full=me.hp/20;for(let i=0;i<n;i++)s+='<img src="'+(i<Math.floor(full)?(i>=20?hudImg.gold:hudImg.full):i<full?hudImg.half:hudImg.empty)+'">';return s}
 function share(){
  const u=location.origin+location.pathname+'?room='+roomCode;
- if(navigator.share)navigator.share({title:'ブロックワールド',text:'一緒に遊ぼう！部屋コード '+roomCode,url:u}).catch(()=>{});
+ if(navigator.share)navigator.share({title:'KNUCKLE FIST',text:'一緒に遊ぼう！部屋コード '+roomCode,url:u}).catch(()=>{});
  else{try{navigator.clipboard.writeText(u);toast('招待リンクをコピーしました')}catch(e){prompt('このリンクを送ってください',u)}}
 }
 // ---------- メニュー（一時停止）----------
