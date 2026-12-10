@@ -3037,7 +3037,30 @@ function animOf(o,x,y){
 }
 // 拳の衝撃（打撃点に白い弧）
 function impactFX(o,p){
- if(p<.3||p>.7)return;const fin=o.swing.fin,f=o.swing.dir,cx=o.x+10,cy=o.y+24,r=fin?30:20;
+ const sw=o.swing,f=sw.dir,cx=o.x+10,cy=o.y+24;
+ // 方向技の軌跡：アッパーは上昇弧、足払いは低空の横薙ぎ、メテオは落下の槍、スマッシュは衝撃波
+ if(sw.up||sw.sweep||sw.meteor||sw.smash){
+  const e=Math.sin(Math.min(1,p)*Math.PI); // 出て消える
+  ctx.save();ctx.translate(cx,cy);ctx.scale(f,1);ctx.globalAlpha=e*.95;ctx.lineCap='round';
+  if(sw.up){ // 下から上へ巻き上がる三日月
+   ctx.strokeStyle='#9fd8ff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(6,6,26,-.4-p*1.9,-.4-p*1.9+.9);ctx.stroke();
+   ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(6,6,21,-.4-p*1.9,-.4-p*1.9+.9);ctx.stroke();
+   for(let i=0;i<3;i++){ctx.fillStyle='#cfeaff';ctx.fillRect(16+Math.sin(p*9+i*2)*6,-6-p*30-i*7,2,5)}
+  }else if(sw.sweep){ // 足元の横薙ぎ＋土煙
+   ctx.strokeStyle='#c8e6a0';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,16,30,-.25,1.15-p*.2);ctx.stroke();
+   ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,16,25,-.25,1.15-p*.2);ctx.stroke();
+   for(let i=0;i<4;i++){ctx.fillStyle='rgba(190,170,130,.8)';ctx.beginPath();ctx.arc(8+p*30+i*5,20-i*2,3+i,0,7);ctx.fill()}
+  }else if(sw.meteor){ // 真下への槍＋炎の尾
+   ctx.fillStyle='#ff9a5c';ctx.beginPath();ctx.moveTo(2,-16-p*8);ctx.lineTo(16,14+p*16);ctx.lineTo(6,18+p*16);ctx.lineTo(-4,-8-p*8);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#ffe1a8';ctx.beginPath();ctx.moveTo(5,-8-p*8);ctx.lineTo(13,12+p*16);ctx.lineTo(7,14+p*16);ctx.lineTo(1,-2-p*8);ctx.closePath();ctx.fill();
+  }else{ // スマッシュ：前方への衝撃波リング
+   const rr=12+p*44;ctx.strokeStyle='#FFCD75';ctx.lineWidth=5-p*3;ctx.beginPath();ctx.arc(14,0,rr,-1,1);ctx.stroke();
+   ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(14,0,rr*.78,-1,1);ctx.stroke();
+   for(let i=0;i<5;i++){const a=-.9+i*.45;ctx.fillStyle='#ffe9a8';ctx.fillRect(14+Math.cos(a)*rr,Math.sin(a)*rr,3,3)}
+  }
+  ctx.restore();ctx.globalAlpha=1;return;
+ }
+ if(p<.3||p>.7)return;const fin=sw.fin,r=fin?30:20;
  ctx.save();ctx.translate(cx,cy);ctx.scale(fin?1:f,1);ctx.globalAlpha=(.7-p)/.4;ctx.strokeStyle='#F4F4F4';ctx.lineWidth=fin?3:2;ctx.beginPath();
  if(fin)ctx.arc(0,4,r,0,Math.PI*2);else ctx.arc(4,0,r,-.7,.7);ctx.stroke();ctx.strokeStyle='#FFCD75';ctx.lineWidth=1;ctx.beginPath();if(fin)ctx.arc(0,4,r-4,0,Math.PI*2);else ctx.arc(2,0,r-4,-.6,.6);ctx.stroke();ctx.restore();ctx.globalAlpha=1}
 function drawHeld(x,y,f,itemId,swingPct){
@@ -3240,7 +3263,17 @@ function render(){
  if(!me.dead&&!(me.iframes>0&&!me.hurtT&&!(me.ultT>0)&&!(me.dashT>0)&&(tick>>2)%2)){const a=animOf(me,me.x,me.y);const swp=me.swing?me.swing.t/me.swing.dur:null;
   me._fr=drawHero({x:me.x,y:me.y,f:me.wallDir?me.wallDir:me.swing?me.swing.dir:me.f,wall:me.wallDir,hue:hueOf(me.color),walk:a.walk,wd:me._wd,air:a.air,squash:me.sq||0,land:me.landT||0,cstep:me.cstep||0,ult:me.ultT>0,ultT:me.ultT,dash:me.dashT>0,wallKick:me.wallKickT>14?me.wallKickT:0,hurt:me.hurtT||0,fly:me.swing&&me.swing.fly,act:me.swing&&(me.swing.it.pick||me.swing.it.hammer)?'dig':null,swing:me.swing&&!me.swing.ult?swp:null});
   if(me.swing&&!me.swing.it.fist)drawHeld(me.x,me.y,me.swing.dir,me.swing.it.id,swp*100);
-  if(me.swing&&me.swing.it.fist&&!me.swing.ki)impactFX(me,swp)}
+  if(me.swing&&me.swing.it.fist&&!me.swing.ki)impactFX(me,swp);
+  if(me.shielding){const g=(me.shieldG==null?100:me.shieldG)/100,r=16+g*12;
+   ctx.save();ctx.globalAlpha=.28+g*.3;ctx.fillStyle='#7fc4ff';ctx.beginPath();ctx.arc(me.x+10,me.y+22,r,0,7);ctx.fill();
+   ctx.globalAlpha=.9;ctx.strokeStyle=g<.3?'#ff9a5c':'#cfeaff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(me.x+10,me.y+22,r,0,7);ctx.stroke();
+   ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(me.x+2,me.y+12,4,7,-.6,0,7);ctx.fill();ctx.restore();ctx.globalAlpha=1}
+  if(me.smashCharge>0){const ch=me.smashCharge/60,fx=me.x+10+me.f*16,fy=me.y+22;
+   ctx.save();ctx.globalAlpha=.35+ch*.6;ctx.fillStyle=ch>=.92?'#ff5040':'#FFCD75';
+   ctx.beginPath();ctx.arc(fx,fy,5+ch*13+Math.sin(tick*.9)*1.5,0,7);ctx.fill();
+   ctx.globalAlpha=.95;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(fx,fy,2.5+ch*6,0,7);ctx.fill();
+   if(ch>=.92){ctx.strokeStyle='#ff5040';ctx.lineWidth=2;ctx.beginPath();ctx.arc(fx,fy,16+Math.sin(tick*.7)*3,0,7);ctx.stroke()}
+   ctx.restore();ctx.globalAlpha=1}}
  if(me.hook){ctx.strokeStyle='#aaa';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(me.x+PW/2,me.y+PH/3);ctx.lineTo(me.hook.x,me.hook.y);ctx.stroke();ctx.drawImage(iconCanvas('hook'),me.hook.x-6,me.hook.y-6,12,12)}
  // 液体
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const l=liq[y*W+x];if(!l)continue;const top=!getL(x,y-1)&&!solid(x,y-1);const wv=top?3+Math.round(Math.sin((x+tick*.05)*1.3)):0;ctx.fillStyle=l===1?'rgba(59,93,201,.62)':'rgba(239,125,87,.92)';ctx.fillRect(x*TS,y*TS+wv,TS,TS-wv);if(top){ctx.fillStyle=l===1?'rgba(115,239,247,.8)':'#FFCD75';ctx.fillRect(x*TS,y*TS+wv,TS,1)}
