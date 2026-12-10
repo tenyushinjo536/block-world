@@ -247,6 +247,7 @@ hr{border-color:rgba(233,220,180,.25)!important}
   <div class="slots" id="wslots"></div>
   <div class="row"><button id="solo">ひとりで遊ぶ</button></div>
   <div class="row"><input id="cloudcode" placeholder="招待コード（友達と共有する固定コード）" maxlength="24"><button id="cloud" class="sub" style="flex:.6">☁ みんなのワールド</button></div>
+  <div id="cloudhist" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>
   <div id="msg"></div>
   <div class="help">PC：A/D 移動・Space ジャンプ（長押しで高く）・S 足場を降りる・左クリック 使う・右クリック 調べる/話す・1〜0/ホイール 持ち替え・E 持ち物とクラフト・H 回復薬・J 攻撃（3段コンボ）・Shift 回避・Q 大技・F フック・Tab ミニマップ・M 全体マップ・Esc メニュー<br>スマホ：左側をなぞって移動・ジャンプボタン（押し続けると高く／空中で壁に向かって倒すと壁ずり→ジャンプで壁キック、左右の壁を交互に）・拳ボタンで格闘（押し続けると ジャブ→突き→回し蹴り の3段コンボ）・ブロックをタップ（長押し）すると掘る・何もない所をタップすると持っているブロックを置く・ブーツで回避ダッシュ（無敵）・青い結晶で気弾</div>
 </div></div>
@@ -268,7 +269,7 @@ hr{border-color:rgba(233,220,180,.25)!important}
     <div class="row" style="margin-top:6px"><button class="small" id="lootall">全部取る</button><button class="small sub" id="depall">全部入れる</button><button class="small sub" id="closechest">閉じる</button></div></div>
   <div id="npc" class="panel hide"><h3 id="npcname"></h3><p id="npctext"></p><div class="btns" id="npcbtns"></div></div>
   <div id="shop" class="panel hide"><h3 id="shopname">ショップ</h3><div id="shoplist"></div><div id="sellzone">売りたいアイテムを持ってここをタップ</div><div style="text-align:right;margin-top:6px"><button class="small sub" id="closeshop">閉じる</button></div></div>
-  <div id="pause" class="panel hide"><h3>メニュー</h3><button id="bestbtn">📖 モンスター図鑑</button><button id="resume">ゲームに戻る</button><button id="sound" class="sub">効果音：オン</button><button id="pvpbtn" class="sub">⚔ PvP：オン</button><button id="quit" class="red">保存してタイトルへ</button><div class="help" id="pausehelp"></div></div>
+  <div id="pause" class="panel hide"><h3>メニュー</h3><button id="bestbtn">📖 モンスター図鑑</button><button id="resume">ゲームに戻る</button><button id="sound" class="sub">効果音：オン</button><button id="pvpbtn" class="sub">⚔ PvP：オン</button><button id="invitebtn" class="sub">☁ 招待リンクを送る</button><button id="quit" class="red">保存してタイトルへ</button><div class="help" id="pausehelp"></div></div>
   <div id="bestiary" class="panel hide" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,94vw)"><h3>📖 モンスター図鑑 <span id="bestcount" style="font-size:12px;color:#abd"></span></h3><div id="bestlist" style="display:flex;flex-direction:column;gap:3px;max-height:68vh;overflow:auto"></div><div style="text-align:right;margin-top:6px"><button class="small sub" id="closebest">閉じる</button></div></div>
   <canvas id="bigmap" class="hide"></canvas><div id="tip" class="hide"></div><div id="held"></div>
   <div id="touch" class="hide">
@@ -2356,6 +2357,7 @@ async function startCloud(){
  if(!/^[A-Za-z0-9_-]{4,24}$/.test(code)){menuMsg('招待コードは半角英数字と - _ で4〜24文字にしてください');return}
  if(!CLOUD_DB){menuMsg('みんなのワールドはまだ設定されていません');return}
  LS.set('tc_cloudcode',code);
+ {let h=[];try{h=JSON.parse(LS.get('tc_cloudhist')||'[]')}catch(e){}h=[code,...h.filter(c=>c!==code)].slice(0,8);LS.set('tc_cloudhist',JSON.stringify(h))}
  menuMsg('みんなのワールドを読み込み中…');
  let data=null;
  try{const r=await fetch(CLOUD_DB+'/worlds/'+encodeURIComponent(code)+'.json');if(r.ok)data=await r.json()}catch(e){}
@@ -2385,6 +2387,12 @@ async function startCloud(){
  });
 }
 addEventListener('beforeunload',()=>cloudPut(true));
+function renderCloudHist(){
+ const el=$('cloudhist');if(!el)return;let h=[];try{h=JSON.parse(LS.get('tc_cloudhist')||'[]')}catch(e){}
+ el.innerHTML=h.length?'<span style="font-size:12px;opacity:.8;align-self:center">入ったことのあるワールド：</span>'+h.map(c=>'<button class="small sub" data-code="'+esc(c)+'">☁ '+esc(c)+'</button>').join(''):'';
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('cloudcode').value=b.dataset.code;startCloud()});
+}
+
 function startHost(){
  roomCode=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[(Math.random()*24)|0]).join('');
  menuMsg('部屋を準備中…');
@@ -2741,8 +2749,8 @@ function hud(){
  $('bossbar').classList.toggle('hide',!boss);
  if(boss){$('bossname').textContent=BOSS[boss.type].name;$('bossfill').style.width=Math.max(0,boss.hp/boss.maxhp*100)+'%'}
  $('death').classList.toggle('hide',!me.dead);if(me.dead)$('deathcd').textContent=Math.ceil(me.dead/60)+'秒後に復活';
- if(tick%30===0){const st=$('status');const txt=(mode==='solo'?'':'部屋 '+roomCode+'・'+(Object.keys(players).length+1)+'人 ')+clockStr()+(flags.blood?' 🩸':'')+(flags.slimeRain?' 🟢':'')+(flags.events.goblinsActive?' 🚩残り'+flags.events.goblinLeft:'');
-  if(st.dataset.t!==txt){st.dataset.t=txt;st.innerHTML=esc(txt)+(mode==='host'?' <button class="small" id="share">招待</button>':'');if($('share'))$('share').onclick=share}}
+ if(tick%30===0){const st=$('status');const txt=(mode==='solo'?'':'☁ '+(cloudCode||roomCode)+'・'+(Object.keys(players).length+1)+'人 ')+clockStr()+(flags.blood?' 🩸':'')+(flags.slimeRain?' 🟢':'')+(flags.events.goblinsActive?' 🚩残り'+flags.events.goblinLeft:'');
+  if(st.dataset.t!==txt){st.dataset.t=txt;st.innerHTML=esc(txt)+(mode!=='solo'?' <button class="small" id="share">招待</button>':'');if($('share'))$('share').onclick=share}}
 }
 function hearts(){const n=Math.ceil(me.maxhp/20);let s='';const full=me.hp/20;for(let i=0;i<n;i++)s+='<img src="'+(i<Math.floor(full)?(i>=20?hudImg.gold:hudImg.full):i<full?hudImg.half:hudImg.empty)+'">';return s}
 function share(){
@@ -2751,7 +2759,7 @@ function share(){
  else{try{navigator.clipboard.writeText(u);toast('招待リンクをコピーしました')}catch(e){prompt('このリンクを送ってください',u)}}
 }
 // ---------- メニュー（一時停止）----------
-function togglePause(force){paused=force!=null?force:!paused;$('pause').classList.toggle('hide',!paused);$('pvpbtn').textContent='⚔ PvP：'+(me.pvp===false?'オフ':'オン');
+function togglePause(force){paused=force!=null?force:!paused;$('pause').classList.toggle('hide',!paused);$('pvpbtn').textContent='⚔ PvP：'+(me.pvp===false?'オフ':'オン');{const ib=$('invitebtn');ib.style.display=mode==='solo'?'none':'';ib.textContent='☁ 招待リンクを送る（コード：'+(cloudCode||roomCode)+'）';ib.onclick=share}
  $('pausehelp').innerHTML='ワールド：'+esc(worldName())+'<br>倒した敵 '+me.kills+'・倒れた回数 '+me.deaths+'<br>'+(mode!=='solo'?'マルチプレイ中はゲームは止まりません':'')+'<br><br>'+esc(HOUSE_HELP)+'<br>次に来るNPC → '+esc(nextNPCHint())}
 $('menubtn').onclick=()=>togglePause();
 $('invbtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(shopOpen)closeShop();toggleInv()});$('resume').onclick=()=>togglePause(false);$('bestbtn').onclick=()=>{openBestiary()};$('closebest').onclick=()=>{closeBestiary()};
@@ -3807,7 +3815,7 @@ function backToTitle(){
  pal=null;palOffer=null;enemies=[];npcs=[];projs=[];drops=[];parts=[];texts=[];dmgMap.clear();held=null;ever.clear();
  invOpen=false;chestItems=null;npcOpen=null;shopOpen=null;paused=false;mapOpen=false;
  for(const id of ['inv','chest','npc','shop','pause','bigmap','tip','death'])$(id).classList.add('hide');
- $('game').classList.add('hide');$('menu').classList.remove('hide');menuMsg('');renderSlots();setupTitle();
+ $('game').classList.add('hide');$('menu').classList.remove('hide');menuMsg('');renderSlots();setupTitle();renderCloudHist();
 }
 // ---------- メニュー ----------
 $('name').value=LS.get('tc_name')||'';$('hue').value=LS.get('tc_hue')||20;
@@ -3858,7 +3866,7 @@ setupTitle();titleLoop();
 const qs=new URLSearchParams(location.search);if(qs.get('cloud'))$('cloudcode').value=qs.get('cloud');
 renderSlots();
 $('solo').onclick=()=>{mode='solo';startGame()};
-$('cloud').onclick=()=>startCloud();{const cc=LS.get('tc_cloudcode');if(cc)$('cloudcode').value=cc}
+$('cloud').onclick=()=>startCloud();{const cc=LS.get('tc_cloudcode');if(cc)$('cloudcode').value=cc}renderCloudHist();
 $('sound').textContent='効果音：'+(soundOn?'オン':'オフ');
 
 </script>
