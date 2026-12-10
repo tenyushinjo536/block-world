@@ -295,7 +295,7 @@ hr{border-color:rgba(233,220,180,.25)!important}
 <div id="menu"><div class="scene"><div class="vig"></div></div><div class="box">
   <div class="logo"><div class="crest"></div><div class="logo-main"><span class="lg1">KNUCKLE</span><span class="lg2">FIST</span></div><div class="orn"><i></i>✦<i></i></div><div class="logo-sub">掘って、殴って、仲間にして</div><div class="splash" id="splash"></div></div>
   <button id="startbtn">はじめる</button>
-  <div class="row subrow"><button id="cloudmain" class="sub">☁ みんなで遊ぶ</button><button id="sheetbtn" class="sub">設定</button><button id="helpbtn" class="sub">？</button></div>
+  <div class="row subrow"><button id="cloudmain" class="sub">☁ 招待コードを入力する</button><button id="sheetbtn" class="sub">設定</button><button id="helpbtn" class="sub">？</button></div>
   <div id="sheet" class="hide">
   <div class="row"><input id="name" placeholder="名前" maxlength="12"><input id="hue" type="range" min="0" max="359" value="20" style="padding:0" title="上着の色"></div>
   <div class="row" style="gap:6px;align-items:center"><span style="font-size:11px;opacity:.85">色:</span><button class="huechip" data-h="0" style="background:hsl(0,65%,52%)" title="赤"></button><button class="huechip" data-h="25" style="background:hsl(25,65%,52%)" title="オレンジ"></button><button class="huechip" data-h="50" style="background:hsl(50,65%,52%)" title="黄"></button><button class="huechip" data-h="120" style="background:hsl(120,65%,52%)" title="緑"></button><button class="huechip" data-h="190" style="background:hsl(190,65%,52%)" title="水色"></button><button class="huechip" data-h="220" style="background:hsl(220,65%,52%)" title="青"></button><button class="huechip" data-h="270" style="background:hsl(270,65%,52%)" title="紫"></button><button class="huechip" data-h="320" style="background:hsl(320,65%,52%)" title="ピンク"></button></div>
@@ -3945,7 +3945,7 @@ const qs=new URLSearchParams(location.search);if(qs.get('cloud'))$('cloudcode').
 renderSlots();
 $('solo').onclick=()=>{mode='solo';startGame()};
 $('startbtn').onclick=()=>{mode='solo';startGame()};
-$('cloudmain').onclick=()=>startCloud();
+$('cloudmain').onclick=()=>{const s=$('sheet');s.classList.remove('hide');$('cloudcode').focus();$('cloudcode').select()};
 $('sheetbtn').onclick=()=>{$('sheet').classList.toggle('hide')};
 $('helpbtn').onclick=()=>{const s=$('sheet');s.classList.remove('hide');s.classList.toggle('showhelp')};
 $('cloud').onclick=()=>startCloud();{const cc=slotCode(slot)||LS.get('tc_cloudcode')||'';$('cloudcode').value=cc}renderCloudHist();
