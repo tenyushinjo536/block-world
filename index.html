@@ -419,7 +419,7 @@ const T={AIR:0,GRASS:1,DIRT:2,STONE:3,TREE:4,LEAF:5,COPPER:6,PLANK:7,BEDROCK:8,B
  DBRICK:23,ASH:24,CLOUD:25,CACTUS:26,FURNACE:27,ANVIL:28,CHEST:29,TABLE:30,CHAIR:31,DOOR:32,PLATFORM:33,
  SAVEPOINT:34,LIFECRYSTAL:36,POT:37,GLASS:38,COBALT:39,MYTHRIL:40,ADAMANT:41,HELLFORGE:42,BED:43,MANVIL:45,OBRICK:46,
  SUNPLATE:47,ALTAR:51,SPIKE:55,SAPLING:56,MUSHROOM:57,PUMPKIN:58,GOLDCHEST:59,SHADOWCHEST:60,SKYCHEST:61,DCHEST:62,
- CRYSTALBALL:63,SNOWBRICK:64,SANDSTONE:65,HALLOW:66};
+ CRYSTALBALL:63,SNOWBRICK:64,SANDSTONE:65,HALLOW:66,GDOOR:67};
 // tile: n 名前, c 色, s 固体, h 必要ツルハシ力, m 掘削倍率, d ドロップ, light 光
 const TILE={};
 function deft(id,o){TILE[id]=Object.assign({n:'',c:'#f0f',s:false,h:0,m:1,d:null,light:0,furn:false},o)}
@@ -470,7 +470,7 @@ deft(T.DCHEST,{n:'ダンジョンのチェスト',c:'#5a7ab8',m:3,d:'chest',furn
 deft(T.TABLE,{n:'テーブル',c:'#a0703a',m:3,d:'table',furn:true});
 deft(T.CHAIR,{n:'椅子',c:'#a0703a',m:3,d:'chair',furn:true});
 deft(T.DOOR,{n:'ドア',c:'#8a5a2a',m:3,d:'door',furn:true});
-deft(T.PLATFORM,{n:'足場',c:'#b08850',m:3,d:'platform'});
+deft(T.GDOOR,{n:'守りの扉',c:'#5a7ac8',m:3,d:'gdoor',furn:true}); deft(T.PLATFORM,{n:'足場',c:'#b08850',m:3,d:'platform'});
 deft(T.BED,{n:'ベッド',c:'#c04040',m:3,d:'bed',furn:true});
 deft(T.SAVEPOINT,{n:'セーブポイント',c:'#ffd75e',m:3,d:'savepoint',furn:true,light:.9});
 deft(T.LIFECRYSTAL,{n:'ライフクリスタル',c:'#ff4f7a',m:1.2,d:'lifecrystal',light:.5});
@@ -563,7 +563,7 @@ di('hellforge',{name:'獄炎炉',tile:T.HELLFORGE,col:'#8a3a2a',v:1000});
 di('chest',{name:'チェスト',tile:T.CHEST,icon:'🧰',v:100});
 di('table',{name:'テーブル',tile:T.TABLE,col:'#a0703a',v:30});
 di('chair',{name:'椅子',tile:T.CHAIR,icon:'🪑',v:20});
-di('door',{name:'ドア',tile:T.DOOR,icon:'🚪',v:50});
+di('door',{name:'ドア',tile:T.DOOR,icon:'🚪',v:50}); di('gdoor',{name:'守りの扉',tile:T.GDOOR,icon:'🛡',v:300,desc:'敵だけが通れない扉（レイス系も止まる）'});
 di('bed',{name:'ベッド',tile:T.BED,icon:'🛏',v:200,desc:'右クリック/タップで復活地点に設定'});
 di('savepoint',{name:'セーブポイント',tile:T.SAVEPOINT,icon:'💾',v:500,desc:'調べると復活地点にして、その場でセーブ＆少し回復'});
 di('crystalball',{name:'クリスタルボール',tile:T.CRYSTALBALL,icon:'🔮',v:10000,desc:'使うと魔力が高まる（ハードモード用の作業台）'});
@@ -1175,7 +1175,7 @@ function checkRoom(sx,sy){
  while(st.length){
   const [x,y]=st.pop(),k=idx(x,y);if(seen.has(k))continue;
   const t=get(x,y);
-  if(t===T.DOOR||t===T.PLATFORM){hasD=1;continue}
+  if(t===T.DOOR||t===T.GDOOR||t===T.PLATFORM){hasD=1;continue}
   if(SOLIDT[t])continue;
   seen.add(k);
   if(seen.size>750)return{ok:false,why:'部屋が大きすぎるか、閉じていません'};      // [T]
@@ -2058,7 +2058,7 @@ function spawnTick(){
  }
 }
 // ---------- 敵の当たり判定（ドアは固体）----------
-const solidE=(x,y)=>{const t=get(x,y);return SOLIDT[t]===1||t===T.DOOR};
+const solidE=(x,y)=>{const t=get(x,y);return SOLIDT[t]===1||t===T.DOOR||t===T.GDOOR};
 function eHit(px,py,w,h,prevBottom){
  const x0=Math.floor(px/TS),x1=Math.floor((px+w-.01)/TS),y0=Math.floor(py/TS),y1=Math.floor((py+h-.01)/TS);
  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){if(solidE(tx,ty))return true;if(prevBottom!=null&&ty===y1&&get(tx,ty)===T.PLATFORM&&prevBottom<=ty*TS)return true}
@@ -2122,7 +2122,7 @@ function enemyAI(e){
   const sp=def.spd;const m=Math.hypot(dx,dy)||1;e.vx+=(dx/m*sp-e.vx)*.03;e.vy+=(dy/m*sp-e.vy)*.03;
   const ox=e.x,oy=e.y;e.x+=e.vx;e.y+=e.vy;
   const ht=houseTiles(),ctx2=Math.floor((e.x+e.w/2)/TS),cty2=Math.floor((e.y+e.h/2)/TS);
-  if(ht.has(cty2*W+ctx2)){e.x=ox;e.y=oy;e.vx*=-.3;e.vy*=-.3} // 家判定の部屋には入れない
+  if(ht.has(cty2*W+ctx2)||get(ctx2,cty2)===T.GDOOR){e.x=ox;e.y=oy;e.vx*=-.3;e.vy*=-.3} // 家判定の部屋には入れない
   e.dir=Math.sign(dx)||1;break}
  case'caster':{
   e.vx=0;eMove(e,true);e.dir=ad;
