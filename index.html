@@ -333,6 +333,13 @@ hr{border-color:rgba(233,220,180,.25)!important}
 #sheet button{width:100%;text-align:left;overflow:hidden}
 #sheet button *{white-space:normal!important;word-break:break-all}
 #sheet .huechip{width:auto}
+
+/* ワールド欄の見切れ修正 2026-12-11 */
+.wslot{flex-wrap:wrap;box-sizing:border-box;max-width:100%}
+.wslot b,.wslot span{white-space:normal!important}
+.wslot span[style]{flex-basis:100%}
+#sheet{box-sizing:border-box;max-width:100%;overflow-x:hidden}
+#sheet *{box-sizing:border-box;max-width:100%}
 </style>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </head>
