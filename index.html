@@ -3699,7 +3699,7 @@ function flat(m){const a=[];for(const [k,v] of m)a.push(k,v);return a}
 function unflat(a){const m=new Map();if(!a)return m;if(a.length&&Array.isArray(a[0])){for(const [k,v] of a)m.set(k,v);return m}for(let i=0;i<a.length;i+=2)m.set(a[i],a[i+1]);return m}
 function charSave(){
  const inv=me.inv.slice();if(held)addTo(inv,held.id,held.n);
- return{name:me.name,color:me.color,hue:+$('hue').value,inv,armor:me.armor,fistSlot:me.fistSlot,pals:me.pals,palActive:me.palActive,acc:me.acc,money:me.money,maxhp:me.maxhp,maxmana:me.maxmana,spawn:me.spawn,kills:me.kills,deaths:me.deaths,ever:[...ever],playTicks:me.playTicks,bossKills:me.bossKills,tameLuck:me.tameLuck||{},killsByType:me.killsByType||{},quest:me.quest||null,questsDone:me.questsDone||0};
+ return{name:me.name,color:me.color,hue:+$('hue').value,inv,armor:me.armor,fistSlot:me.fistSlot,pals:me.pals,palActive:me.palActive,acc:me.acc,money:me.money,maxhp:me.maxhp,maxmana:me.maxmana,spawn:me.spawn,kills:me.kills,deaths:me.deaths,ever:[...ever],playTicks:me.playTicks,bossKills:me.bossKills,tameLuck:me.tameLuck||{},killsByType:me.killsByType||{},quest:me.quest||null,pvp:me.pvp!==false,questsDone:me.questsDone||0};
 }
 function saveAll(){
  if(!started)return;
@@ -3722,7 +3722,7 @@ function loadChar(){
  const fix=a=>a.map(s=>{if(s&&OLD[s.id])s.id=OLD[s.id];return s&&IT[s.id]?s:null});me.inv=fix(me.inv);me.armor=fix(me.armor);me.acc=fix(me.acc);
  if(me.inv[0]){const s0=me.inv[0];me.inv[0]=null;const lft=addTo(me.inv,s0.id,s0.n);if(lft)me.inv[0]={id:s0.id,n:lft}} // [A] 左上は素手専用欄
  // ツルハシや武器を失っていたら補充
- me.tameLuck=(c&&c.tameLuck)||{};me.killsByType=(c&&c.killsByType)||{};me.quest=(c&&c.quest&&NPCS[c.quest.npc])?c.quest:null;me.questsDone=(c&&c.questsDone)||0;me.pals=(c&&c.pals||[]).filter(p=>EN[p.type]);me.palActive=c&&c.palActive!=null&&me.pals[c.palActive]?c.palActive:-1;
+ me.tameLuck=(c&&c.tameLuck)||{};me.killsByType=(c&&c.killsByType)||{};me.quest=(c&&c.quest&&NPCS[c.quest.npc])?c.quest:null;me.questsDone=(c&&c.questsDone)||0;me.pvp=!c||c.pvp!==false;me.pals=(c&&c.pals||[]).filter(p=>EN[p.type]);me.palActive=c&&c.palActive!=null&&me.pals[c.palActive]?c.palActive:-1;
  // 拳の装備欄（古いセーブは持ち物の最初のナックルを装備）
  me.fistSlot=c&&c.fistSlot?fix(c.fistSlot):[null];if(!me.fistSlot[0]){const i=me.inv.findIndex(s=>s&&IT[s.id].fist);if(i>=0){me.fistSlot[0]=me.inv[i];me.inv[i]=null}else if(!c)me.fistSlot[0]={id:'csword',n:1}}
  me.name=$('name').value.trim()||c&&c.name||'プレイヤー';me.color='hsl('+$('hue').value+',65%,52%)';
