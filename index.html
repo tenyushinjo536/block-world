@@ -993,7 +993,7 @@ function recalc(){
 const maxOf=id=>IT[id]?IT[id].max:CFG.STACK;
 function addTo(arr,id,n){
  for(const s of arr)if(s&&s.id===id&&s.n<maxOf(id)){const k=Math.min(n,maxOf(id)-s.n);s.n+=k;n-=k;if(!n)return 0}
- for(let i=0;i<arr.length;i++)if(!arr[i]){const k=Math.min(n,maxOf(id));arr[i]={id,n:k};n-=k;if(!n)return 0}
+ for(let i=arr===me.inv?1:0;i<arr.length;i++)if(!arr[i]){const k=Math.min(n,maxOf(id));arr[i]={id,n:k};n-=k;if(!n)return 0}
  return n;
 }
 function give(id,n,silent){
@@ -2382,6 +2382,7 @@ function containerOf(kind){return kind==='fist'?me.fistSlot:kind==='inv'?me.inv:
 function slotAction(kind,i,right,shift,ev){
  const arr=containerOf(kind);if(!arr)return;
  const s=arr[i];
+ if(kind==='inv'&&i===0&&!s){if(held){toast('一番左上は素手専用の欄です');return}sel=0;uiDirty=true;sfx('click');return} // [A] 素手専用欄
  if(shift&&s){ // すばやく移動
   if(kind==='inv'&&chestItems){const l=addTo(chestItems,s.id,s.n);if(l)s.n=l;else arr[i]=null;chestChanged()}
   else if(kind==='chest'){const l=addTo(me.inv,s.id,s.n);if(l)s.n=l;else arr[i]=null;chestChanged()}
@@ -2425,14 +2426,14 @@ let lastHud='';
 function ui(){
  uiDirty=false;
  // ホットバー
- $('hotbar').innerHTML=me.inv.slice(0,10).map((s,i)=>slotHTML(s,'data-h="'+i+'"',i===sel?'sel':'',(i+1)%10)).join('')+(isTouch?'':'<div class="slot" id="binv" title="持ち物（E）">🎒</div>');
+ $('hotbar').innerHTML=me.inv.slice(0,10).map((s,i)=>(i===0&&!s)?'<div class="slot '+(i===sel?'sel':'')+'" data-h="0" title="素手"><b>1</b><span style="font-size:15px">✊</span></div>':slotHTML(s,'data-h="'+i+'"',i===sel?'sel':'',(i+1)%10)).join('')+(isTouch?'':'<div class="slot" id="binv" title="持ち物（E）">🎒</div>');
  $('hotbar').querySelectorAll('.slot[data-h]').forEach(el=>el.onpointerdown=e=>{e.stopPropagation();sel=+el.dataset.h;uiDirty=true;sfx('click')});
  if($('binv'))$('binv').onpointerdown=e=>{e.stopPropagation();toggleInv()};
  $('hotbar').classList.toggle('hide',invOpen);$('invbtn').textContent=invOpen?'✕':'🎒';$('invbtn').style.zIndex=invOpen?45:11;$('invbtn').style.top=invOpen?'auto':'';$('invbtn').style.bottom=invOpen?'calc(10px + env(safe-area-inset-bottom))':'';
- const cur=me.inv[sel];$('itemname').textContent=cur?IT[cur.id].name:'';
+ const cur=me.inv[sel];$('itemname').textContent=cur?IT[cur.id].name:(sel===0?'素手':'');
  $('thook').classList.toggle('hide',!me.inv.some(s=>s&&s.id==='hook'));
  if(invOpen){
-  $('grid').innerHTML=me.inv.map((s,i)=>slotHTML(s,'data-i="'+i+'"',(i<10?'hb ':'')+(i===sel?'sel':''),i<10?(i+1)%10:null)).join('');
+  $('grid').innerHTML=me.inv.map((s,i)=>slotHTML(s,'data-i="'+i+'"',(i<10?'hb ':'')+(i===sel?'sel':''),i<10?(i+1)%10:null,i===0?'✊':null)).join('');
   bindSlots($('grid'),'inv');
   $('eq').innerHTML=me.armor.map((s,i)=>slotHTML(s,'data-i="'+i+'" data-k="armor"','eq',null,['⛑','👕','👖'][i])).join('')+slotHTML(me.fistSlot[0],'data-i="0" data-k="fist"','eq',null,'拳')+me.acc.map((s,i)=>slotHTML(s,'data-i="'+i+'" data-k="acc"','eq',null,'💍')).join('');
   $('eq').querySelectorAll('.slot[data-k]').forEach(el=>{const k=el.dataset.k,i=+el.dataset.i;el.onpointerdown=e=>{e.stopPropagation();e.preventDefault();slotAction(k,i,e.button===2,e.shiftKey,e)};el.oncontextmenu=e=>e.preventDefault();
@@ -3521,6 +3522,7 @@ function loadChar(){
  // 古い版のアイテム名を読み替え、壊れたアイテムを除去
  const OLD={pick:'cpick',pick2:'ipick',copper:'copperore'};
  const fix=a=>a.map(s=>{if(s&&OLD[s.id])s.id=OLD[s.id];return s&&IT[s.id]?s:null});me.inv=fix(me.inv);me.armor=fix(me.armor);me.acc=fix(me.acc);
+ if(me.inv[0]){const s0=me.inv[0];me.inv[0]=null;const lft=addTo(me.inv,s0.id,s0.n);if(lft)me.inv[0]={id:s0.id,n:lft}} // [A] 左上は素手専用欄
  // ツルハシや武器を失っていたら補充
  me.tameLuck=(c&&c.tameLuck)||{};me.killsByType=(c&&c.killsByType)||{};me.quest=(c&&c.quest&&NPCS[c.quest.npc])?c.quest:null;me.questsDone=(c&&c.questsDone)||0;me.pals=(c&&c.pals||[]).filter(p=>EN[p.type]);me.palActive=c&&c.palActive!=null&&me.pals[c.palActive]?c.palActive:-1;
  // 拳の装備欄（古いセーブは持ち物の最初のナックルを装備）
