@@ -2258,7 +2258,17 @@ function killEnemy(e,by,quiet){
 function removeEnemy(e){enemies=enemies.filter(x=>x!==e);sendNet({t:'kill',id:e.id,quiet:1})}
 // ---------- 敵→プレイヤーの接触（各自のゲームで判定）----------
 function contactTick(){
- if(me.dead||me.iframes>0)return;
+ if(me.dead)return;
+ // 体の当たり判定: 無敵時間（ダッシュ等）中はすり抜け、それ以外は押し出される
+ if(me.iframes<=0)for(const e of enemies){
+  if(e.friendly||e.ai==='wall'||e.ai==='worm')continue;
+  if(ov(me.x,me.y,e.x,e.y,e.w,e.h)){
+   const gx=Math.sign(me.x+PW/2-(e.x+e.w/2))||1;
+   me.x=gx>0?e.x+e.w+1:e.x-PW-1;
+   if(Math.sign(me.vx)!==gx)me.vx=gx*1.5;
+  }
+ }
+ if(me.iframes>0)return;
  const px=me.x,py=me.y;
  for(const e of enemies){
   if(e.friendly)continue;
