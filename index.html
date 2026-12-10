@@ -3866,7 +3866,7 @@ setupTitle();titleLoop();
 const qs=new URLSearchParams(location.search);if(qs.get('cloud'))$('cloudcode').value=qs.get('cloud');
 renderSlots();
 $('solo').onclick=()=>{mode='solo';startGame()};
-$('cloud').onclick=()=>startCloud();{const cc=LS.get('tc_cloudcode');if(cc)$('cloudcode').value=cc}renderCloudHist();
+$('cloud').onclick=()=>startCloud();{let cc=LS.get('tc_cloudcode');if(!cc){cc=Array.from({length:8},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[(Math.random()*32)|0]).join('');LS.set('tc_cloudcode',cc)}$('cloudcode').value=cc}renderCloudHist();
 $('sound').textContent='効果音：'+(soundOn?'オン':'オフ');
 
 </script>
