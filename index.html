@@ -289,6 +289,13 @@ hr{border-color:rgba(233,220,180,.25)!important}
 #menu #startbtn{background:linear-gradient(180deg,#e8483f,#b01e24 60%,#7d1218);color:#fff6e8}
 .splash{right:14px}
 .splash{display:none!important}
+
+#pctcards{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:11;pointer-events:none}
+.pctcard{background:rgba(10,12,30,.72);border:1px solid rgba(201,164,76,.6);padding:4px 12px 6px;text-align:center;min-width:74px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.pctcard .pn{font-size:11px;color:#e8dfc8;white-space:nowrap}
+.pctcard .pp{font-family:"Racing Sans One",sans-serif;font-size:30px;line-height:1;color:#fff}
+#koflash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:40;pointer-events:none;font-family:"Racing Sans One",sans-serif;font-size:min(18vw,140px);color:#fff;text-shadow:0 4px 0 #b01e24,0 10px 30px rgba(0,0,0,.7);transform:skewX(-8deg)}
+#tshield{right:calc(112px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));width:56px;height:56px}#tsmash{right:calc(112px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:64px;height:64px}
 </style>
 </head>
 <body>
@@ -306,12 +313,13 @@ hr{border-color:rgba(233,220,180,.25)!important}
   <div class="row"><input id="cloudcode" placeholder="招待コード（友達と共有する固定コード）" maxlength="24"><button id="cloud" class="sub" style="flex:.6">☁ みんなのワールド</button></div>
   <div id="cloudhist" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>
   <div id="msg"></div>
-  <div class="help">PC：A/D 移動・Space ジャンプ（長押しで高く）・S 足場を降りる・左クリック 使う・右クリック 調べる/話す・1〜0/ホイール 持ち替え・E 持ち物とクラフト・H 回復薬・J 攻撃（3段コンボ）・Shift 回避・Q 大技・F フック・Tab ミニマップ・M 全体マップ・Esc メニュー<br>スマホ：左側をなぞって移動・ジャンプボタン（押し続けると高く／空中で壁に向かって倒すと壁ずり→ジャンプで壁キック、左右の壁を交互に）・拳ボタンで格闘（押し続けると ジャブ→突き→回し蹴り の3段コンボ）・ブロックをタップ（長押し）すると掘る・何もない所をタップすると持っているブロックを置く・ブーツで回避ダッシュ（無敵）・青い結晶で気弾</div>
+  <div class="help">PC：A/D 移動・Space ジャンプ（長押しで高く）・S 足場を降りる・左クリック 使う・右クリック 調べる/話す・1〜0/ホイール 持ち替え・E 持ち物とクラフト・H 回復薬・J 攻撃（3段コンボ）・Shift 回避・K長押し スマッシュ溜め・L シールド・Q 大技・F フック・Tab ミニマップ・M 全体マップ・Esc メニュー<br>スマホ：左側をなぞって移動・ジャンプボタン（押し続けると高く／空中で壁に向かって倒すと壁ずり→ジャンプで壁キック、左右の壁を交互に）・拳ボタンで格闘（押し続けると ジャブ→突き→回し蹴り の3段コンボ）・ブロックをタップ（長押し）すると掘る・何もない所をタップすると持っているブロックを置く・ブーツで回避ダッシュ（無敵）・青い結晶で気弾</div>
 </div></div></div>
 
 <div id="game" class="hide">
   <div id="hotbar"></div><div id="itemname"></div><div id="goal"></div>
   <div id="right"><div id="hearts"></div><div id="mana"></div><div id="hpnum"></div><div id="buffs"></div><canvas id="mini" width="150" height="96"></canvas><div id="status"></div></div>
+  <div id="pctcards"></div><div id="koflash" class="hide">KO!</div>
   <div id="bossbar" class="hide"><div id="bossname"></div><div class="bar"><div id="bossfill"></div></div></div>
   <div id="log"></div><div id="toast"></div>
   <div id="death" class="hide"><div>倒れてしまった…</div><div id="deathcd" style="font-size:18px"></div></div>
@@ -336,7 +344,7 @@ hr{border-color:rgba(233,220,180,.25)!important}
     <div class="tc tbtn" id="tatk"><img class="pi" id="tatki"></div>
     <div class="tc tbtn" id="tjump"><img class="pi" id="tjumpi"></div>
     <div class="tc tbtn cdb" id="tskill"><img class="pi" id="tskilli"><i></i></div>
-    <div class="tc tbtn" id="thook">🪝</div>
+    <div class="tc tbtn" id="thook">🪝</div><div class="tc tbtn" id="tshield">🛡</div><div class="tc tbtn" id="tsmash">💥</div>
   </div>
 </div>
 <script>
@@ -1257,6 +1265,10 @@ function physTick(inp){
 // ---------- ダメージ・死亡 ----------
 function hurt(dmg,why,dirx,ignoreDef,src){
  if(me.dead||me.iframes>0)return 0;
+ if(me.shielding&&(me.shieldG==null||me.shieldG>0)&&!ignoreDef){me.shieldG=(me.shieldG==null?100:me.shieldG)-dmg*2.2;sfx('tink');popText(me.x+PW/2,me.y-6,'ガード','#9fd8ff');
+  if(dirx)me.vx=dirx*2;
+  if(me.shieldG<=0){me.shieldG=0;me.shielding=false;me.stun=130;popText(me.x+PW/2,me.y-16,'シールドブレイク！','#FFCD75',true);announce('シールドが割れてピヨった！')}
+  return 0}
  let d=ignoreDef?dmg:Math.max(1,Math.round(dmg-stat.def/2));     // [T] 防御の半分を引く
  me.hp-=d;me.iframes=CFG.IFRAMES;me.calm=0;me.hurtT=12;
  popText(me.x+PW/2,me.y,'-'+d,'#ff5050',true);sfx('hurt');shake(Math.min(8,2+d/8));flash=8;
@@ -1271,6 +1283,8 @@ function die(why){
  const lost=Math.floor(me.money/2);me.money-=lost;                                // [T] お金の半分を落とす
  if(lost)drops.push({x:me.x,y:me.y,vx:0,vy:-2,id:'coin',n:lost,age:-60,keep:1});
  announce(me.name+' は'+why+'で倒れた…');sfx('die');
+ if(/の拳/.test(why)){for(let i=0;i<46;i++)puff(me.x+PW/2,me.y+PH/2,i%3?'#ffd75e':'#e8483f',2.6);shake(10);
+  const kf=$('koflash');kf.classList.remove('hide');setTimeout(()=>kf.classList.add('hide'),900)}
  for(let i=0;i<20;i++)puff(me.x+PW/2,me.y+PH/2,'#c22',1);
  sendNet({t:'msg',text:me.name+' は'+why+'で倒れた…'});
 }
@@ -1283,6 +1297,19 @@ function respawn(){
 }
 function healMe(n){me.hp=Math.min(me.maxhp,me.hp+n);popText(me.x+PW/2,me.y-4,'+'+n,'#5f5')}
 function regenTick(){
+ // スマブラ要素：シールドとスマッシュ溜め
+ me.shieldG=me.shieldG==null?100:me.shieldG;
+ const wantShield=(keys.KeyL||tb.shield)&&!me.dead&&!(me.stun>0);
+ me.shielding=!!wantShield&&me.shieldG>0;
+ if(me.shielding){me.shieldG=Math.max(0,me.shieldG-.55);me.vx*=.8}
+ else me.shieldG=Math.min(100,me.shieldG+.35);
+ if(me.stun>0)me.stun--;
+ const wantSmash=(keys.KeyK||tb.smash)&&!me.dead&&!(me.stun>0)&&!me.swing;
+ if(wantSmash){me.smashCharge=Math.min(60,(me.smashCharge||0)+1);me.vx*=.85;
+  if(me.smashCharge%6===0)puff(me.x+PW/2+me.f*14,me.y+PH/2,'#FFCD75',1)}
+ else if(me.smashCharge>0){const ch=me.smashCharge;me.smashCharge=0;
+  if(ch>=8){const it=fistItem();swingStart(it,16);me.swing.mult=1.8+ch/28;me.swing.kbm=2.4+ch/16;me.swing.fin=true;me.swing.smash=true;me.useCD=20;me.vx+=me.f*4;shake(3+ch/12);sfx('swing');
+   popText(me.x+PW/2,me.y-14,ch>=55?'フルスマッシュ！':'スマッシュ！','#FFCD75',true)}}
  me.calm++;if(me.iframes>0)me.iframes--;if(me.potionCD>0)me.potionCD--;if(me.manaCD>0)me.manaCD--;
  for(const b in me.buffs)if(--me.buffs[b]<=0){delete me.buffs[b];recalc()}
  // 自然回復 [T]の簡略版：止まって12秒/動いて17秒後から加速
@@ -2807,6 +2834,12 @@ function hud(){
  $('bossbar').classList.toggle('hide',!boss);
  if(boss){$('bossname').textContent=BOSS[boss.type].name;$('bossfill').style.width=Math.max(0,boss.hp/boss.maxhp*100)+'%'}
  $('death').classList.toggle('hide',!me.dead);if(me.dead)$('deathcd').textContent=Math.ceil(me.dead/60)+'秒後に復活';
+ if(tick%15===0){const pc=$('pctcards');
+  if(mode==='solo'){if(pc.innerHTML)pc.innerHTML=''}
+  else{const card=(name,hp,maxhp,col)=>{const pct=Math.round((1-Math.max(0,hp)/Math.max(1,maxhp))*150);
+   const c=pct<50?'#fff':pct<100?'#ffd75e':'#ff5040';
+   return '<div class="pctcard"><div class="pn" style="color:'+col+'">'+esc(name)+'</div><div class="pp" style="color:'+c+'">'+pct+'<span style="font-size:16px">%</span></div></div>'};
+   pc.innerHTML=card(me.name,me.hp,me.maxhp,'#f4d98c')+Object.values(players).map(q=>card(q.name||'?',q.hp==null?q.maxhp:q.hp,q.maxhp||100,q.color||'#e8dfc8')).join('')}}
  if(tick%30===0){const st=$('status');const txt=(mode==='solo'?'':'☁ '+(cloudCode||roomCode)+'・'+(Object.keys(players).length+1)+'人 ')+clockStr()+(flags.blood?' 🩸':'')+(flags.slimeRain?' 🟢':'')+(flags.events.goblinsActive?' 🚩残り'+flags.events.goblinLeft:'');
   if(st.dataset.t!==txt){st.dataset.t=txt;st.innerHTML=esc(txt)+(mode!=='solo'?' <button class="small" id="share">招待</button>':'');if($('share'))$('share').onclick=share}}
 }
@@ -2867,6 +2900,8 @@ $('thook').addEventListener('pointerdown',e=>{e.preventDefault();const s=sticks.
 $('tdash').addEventListener('pointerdown',e=>{e.preventDefault();const s=sticks.l;dash(s.on&&Math.abs(s.x)>.3?Math.sign(s.x):me.f)});
 $('tskill').addEventListener('pointerdown',e=>{e.preventDefault();useSkill()});
 $('tjump').addEventListener('pointerdown',e=>{e.preventDefault();tb.jump=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>$('tjump').addEventListener(ev,()=>tb.jump=false));
+$('tshield').addEventListener('pointerdown',e=>{e.preventDefault();tb.shield=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>$('tshield').addEventListener(ev,()=>tb.shield=false));
+$('tsmash').addEventListener('pointerdown',e=>{e.preventDefault();tb.smash=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>$('tsmash').addEventListener(ev,()=>tb.smash=false));
 $('tatk').addEventListener('pointerdown',e=>{e.preventDefault();tb.attack=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>$('tatk').addEventListener(ev,()=>tb.attack=false));
 let lastSkI='';function cdUI(){const ic=fistItem().id==='barefist'?'csword':fistItem().id;if(ic!==lastSkI){lastSkI=ic;$('tskilli').src=hudImg.star;$('tskill').title='大技・旋風昇龍';$('tdashi').src=iconSrc('hermes');$('tjumpi').src=iconSrc('wings');$('tatki').src=iconSrc(ic)}const d=$('tdash').lastChild,k=$('tskill').lastChild;d.style.setProperty('--cd',(me.dashCD||0)/DASH_CD);
  const sk=SKILL[curSkill()];k.style.setProperty('--cd',(me.skillCD||0)/sk.cd);k.textContent=me.skillCD>0?Math.ceil(me.skillCD/60):'';$('tskill').title=sk.name}
