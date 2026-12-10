@@ -2065,6 +2065,12 @@ function eHit(px,py,w,h,prevBottom){
  return false;
 }
 function eMove(e,grav){
+ if(eHit(e.x,e.y,e.w,e.h)){ // 壁にめり込んだ敵を空きへ押し出す
+  let fixed=false;
+  for(let d=1;d<=TS*2&&!fixed;d++)for(const [dx,dy] of [[0,-d],[d,0],[-d,0],[0,d],[d,-d],[-d,-d]]){
+   if(!eHit(e.x+dx,e.y+dy,e.w,e.h)){e.x+=dx;e.y+=dy;fixed=true;break}
+  }
+ }
  if(grav){if(e.juggle>0)e.juggle--;e.vy=Math.min(e.vy+(e.inLiq?.2:e.juggle>0?.12:.4),e.inLiq?4:10)}   // 打ち上げ中はふわっと落ちる（お手玉用）
  const nx=e.x+e.vx;let blocked=false;
  if(!eHit(nx,e.y,e.w,e.h))e.x=nx;else{blocked=true;e.vx*=-.0}
