@@ -245,9 +245,7 @@ hr{border-color:rgba(233,220,180,.25)!important}
   <div class="row" style="gap:6px;align-items:center"><span style="font-size:11px;opacity:.85">色:</span><button class="huechip" data-h="0" style="background:hsl(0,65%,52%)" title="赤"></button><button class="huechip" data-h="25" style="background:hsl(25,65%,52%)" title="オレンジ"></button><button class="huechip" data-h="50" style="background:hsl(50,65%,52%)" title="黄"></button><button class="huechip" data-h="120" style="background:hsl(120,65%,52%)" title="緑"></button><button class="huechip" data-h="190" style="background:hsl(190,65%,52%)" title="水色"></button><button class="huechip" data-h="220" style="background:hsl(220,65%,52%)" title="青"></button><button class="huechip" data-h="270" style="background:hsl(270,65%,52%)" title="紫"></button><button class="huechip" data-h="320" style="background:hsl(320,65%,52%)" title="ピンク"></button></div>
   <div class="lbl">ワールドを選ぶ</div>
   <div class="slots" id="wslots"></div>
-  <div class="row"><button id="solo">ひとりで遊ぶ</button><button id="host">部屋を作る</button></div>
-  <hr style="width:100%;border-color:#456;margin:2px 0">
-  <div class="row"><input id="code" placeholder="部屋コード（5文字）" maxlength="5" style="text-transform:uppercase"><button id="join" class="sub" style="flex:.6">参加</button></div>
+  <div class="row"><button id="solo">ひとりで遊ぶ</button></div>
   <div class="row"><input id="cloudcode" placeholder="招待コード（友達と共有する固定コード）" maxlength="24"><button id="cloud" class="sub" style="flex:.6">☁ みんなのワールド</button></div>
   <div id="msg"></div>
   <div class="help">PC：A/D 移動・Space ジャンプ（長押しで高く）・S 足場を降りる・左クリック 使う・右クリック 調べる/話す・1〜0/ホイール 持ち替え・E 持ち物とクラフト・H 回復薬・J 攻撃（3段コンボ）・Shift 回避・Q 大技・F フック・Tab ミニマップ・M 全体マップ・Esc メニュー<br>スマホ：左側をなぞって移動・ジャンプボタン（押し続けると高く／空中で壁に向かって倒すと壁ずり→ジャンプで壁キック、左右の壁を交互に）・拳ボタンで格闘（押し続けると ジャブ→突き→回し蹴り の3段コンボ）・ブロックをタップ（長押し）すると掘る・何もない所をタップすると持っているブロックを置く・ブーツで回避ダッシュ（無敵）・青い結晶で気弾</div>
@@ -2748,8 +2746,8 @@ function hud(){
 }
 function hearts(){const n=Math.ceil(me.maxhp/20);let s='';const full=me.hp/20;for(let i=0;i<n;i++)s+='<img src="'+(i<Math.floor(full)?(i>=20?hudImg.gold:hudImg.full):i<full?hudImg.half:hudImg.empty)+'">';return s}
 function share(){
- const u=location.origin+location.pathname+'?room='+roomCode;
- if(navigator.share)navigator.share({title:'KNUCKLE FIST',text:'一緒に遊ぼう！部屋コード '+roomCode,url:u}).catch(()=>{});
+ const u=location.origin+location.pathname+'?cloud='+(cloudCode||roomCode);
+ if(navigator.share)navigator.share({title:'KNUCKLE FIST',text:'一緒に遊ぼう！招待コード '+(cloudCode||roomCode),url:u}).catch(()=>{});
  else{try{navigator.clipboard.writeText(u);toast('招待リンクをコピーしました')}catch(e){prompt('このリンクを送ってください',u)}}
 }
 // ---------- メニュー（一時停止）----------
@@ -3857,11 +3855,9 @@ function titleLoop(){
  render();
 }
 setupTitle();titleLoop();
-const qs=new URLSearchParams(location.search);if(qs.get('room'))$('code').value=qs.get('room');
+const qs=new URLSearchParams(location.search);if(qs.get('cloud'))$('cloudcode').value=qs.get('cloud');
 renderSlots();
 $('solo').onclick=()=>{mode='solo';startGame()};
-$('host').onclick=()=>{if(typeof Peer==='undefined'){menuMsg('通信ライブラリを読み込めませんでした（オフライン？）');return}startHost()};
-$('join').onclick=()=>{if(typeof Peer==='undefined'){menuMsg('通信ライブラリを読み込めませんでした（オフライン？）');return}startJoin($('code').value)};
 $('cloud').onclick=()=>startCloud();{const cc=LS.get('tc_cloudcode');if(cc)$('cloudcode').value=cc}
 $('sound').textContent='効果音：'+(soundOn?'オン':'オフ');
 
