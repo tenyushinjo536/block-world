@@ -783,7 +783,7 @@ de('deye',{name:'デーモンアイ',ai:'flyer',hp:60,dmg:18,def:2,kbr:.2,w:26,h
 de('bat',{name:'コウモリ',ai:'bat',hp:16,dmg:13,def:2,w:18,h:14,spd:2.2,col:'#5a4a6a',drops:[],money:[20,60]});
 de('hellbat',{name:'ヘルバット',ai:'bat',hp:35,dmg:21,def:8,w:18,h:14,spd:3,col:'#f40',drops:[],money:[90,150],fireimm:1,glow:1});
 de('eater',{name:'魂喰らい',ai:'flyer',hp:40,dmg:22,def:8,w:26,h:22,spd:2.5,col:'#7a52a8',drops:[['rottenchunk',.5,1,2],['shadowscale',.3,1,2]],money:[80,150]});
-de('harpy',{name:'ハーピー',ai:'harpy',hp:100,dmg:25,def:8,w:26,h:26,spd:2,col:'#8ac',shoot:'feather',drops:[['feather',.66,1,1]],money:[150,300]}); de('cloudslime',{name:'雲スライム',hp:45,dmg:12,def:2,kbr:-.2,col:'#eaf4ff',drops:[['gel',1,1,3],['feather',.3,1,1]],money:[40,90]});
+de('harpy',{name:'ハーピー',ai:'harpy',hp:100,dmg:25,def:8,w:26,h:26,spd:2,col:'#8ac',shoot:'feather',drops:[['feather',.66,1,1]],money:[150,300]}); de('cloudslime',{name:'雲スライム',hp:45,dmg:12,def:2,kbr:-.2,col:'#eaf4ff',drops:[['gel',1,1,3],['feather',.3,1,1]],money:[40,90]}); de('kingslime',{name:'キングスライム',hp:220,dmg:26,def:8,w:60,h:45,col:'#3a8de0',drops:[],money:[0,0]}); de('eye',{name:'巨大な目',ai:'flyer',hp:180,dmg:22,def:8,w:50,h:45,col:'#eee',drops:[],money:[0,0]}); de('worm',{name:'大ミミズ',hp:200,dmg:24,def:4,w:30,h:30,col:'#8a5ac8',drops:[],money:[0,0]}); de('skeletron',{name:'骨の守護者',ai:'flyer',hp:240,dmg:28,def:10,w:50,h:50,col:'#e8e0d0',drops:[],money:[0,0]}); de('wall',{name:'地獄の壁',ai:'flyer',hp:300,dmg:30,def:12,w:60,h:80,col:'#a33',drops:[],money:[0,0]}); de('twins',{name:'機械の双眼',ai:'flyer',hp:260,dmg:30,def:10,w:50,h:45,col:'#888',drops:[],money:[0,0]}); de('dragon',{name:'天空の竜',ai:'flyer',hp:320,dmg:34,def:12,w:70,h:50,col:'#6cf',drops:[],money:[0,0]});
 de('demon',{name:'デーモン',ai:'harpy',hp:120,dmg:32,def:8,w:34,h:30,spd:2,col:'#a33',shoot:'scythe',drops:[['demonscythe',.03,1,1]],money:[300,500],fireimm:1});
 de('imp',{name:'炎の小悪魔',ai:'caster',hp:70,dmg:30,def:16,w:20,h:28,spd:0,col:'#e40',shoot:'fireball',drops:[['obskull',.02,1,1]],money:[200,400],fireimm:1,glow:1});
 de('wraith',{name:'レイス',ai:'ghost',hp:200,dmg:60,def:18,w:24,h:36,spd:2.4,col:'#99a',drops:[['soulnight',.5,1,1]],money:[400,800]});
@@ -2239,7 +2239,7 @@ function killEnemy(e,by,quiet){
   if(e.type==='skeletron')announceAll('ダンジョンの呪いが解けた！');
   for(const conn of conns)if(conn.open)conn.send({t:'loot',x:e.x+e.w/2,y:e.y+e.h/2,items:loot});
   for(const [id,n] of loot)spawnDrop(e.x+e.w/2,e.y+e.h/2,id,n);
-  sendFlags();return;
+  sendFlags();tameRoll(e.type);return;
  }
  if(flags.events.goblinsActive&&def.inv){flags.events.goblinLeft--;if(flags.events.goblinLeft<=0){flags.events.goblinsActive=false;flags.events.goblins=true;announceAll('ゴブリン軍団を撃退した！');sendFlags()}}
  if(flags.slimeRain&&def.ai==='slime'){flags.slimeKills=(flags.slimeKills||0)+1;if(flags.slimeKills>=50&&!enemies.some(x=>x.boss)){flags.slimeRain=false;hostSummon('kingslime',e.x,e.y)}}
@@ -2442,7 +2442,7 @@ function hostTick(){
 //  仲間（ドラクエ5方式：倒した敵がまれに起き上がって仲間になりたがる）[A]
 // =====================================================================
 const TAME={gslime:.08,bslime:.06,rslime:.05,pslime:.04,iceslime:.05,lavaslime:.03,hslime:.02,zombie:.03,skeleton:.025,dskel:.015,mummy:.015,armorskel:.01,
- goblin:.03,goblinw:.02,goblins:.02,deye:.03,bat:.04,hellbat:.02,eater:.03,harpy:.02,demon:.01,imp:.015,wraith:.01,pixie:.015,wyvernlet:.01};
+ goblin:.03,goblinw:.02,goblins:.02,deye:.03,bat:.04,hellbat:.02,eater:.03,harpy:.02,demon:.01,imp:.015,wraith:.01,pixie:.015,wyvernlet:.01,cloudslime:.04,servant:.02,npcguard:.02,kingslime:.03,eye:.03,worm:.03,skeletron:.03,wall:.02,twins:.02,dragon:.02};
 const PAL_MAX=12;
 let pal=null,palOffer=null;
 const palFly=t=>['flyer','bat','harpy','ghost'].includes(EN[t].ai);
@@ -3970,7 +3970,7 @@ const MON={src:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAL3CAMAAAAjhM
 const MONIMG=new Image();let MONOK=false;MONIMG.onload=()=>{MONOK=true};MONIMG.src=MON.src;
 // 種類→シートと動き。tint=色替え, s=倍率
 const MS={
- gslime:{k:'gslime'},cloudslime:{k:'gslime',tint:'#cfe6ff'},bslime:{k:'gslime',tint:'#3a8de0'},rslime:{k:'gslime',tint:'#e04040'},pslime:{k:'gslime',tint:'#9a4ae0'},
+ gslime:{k:'gslime'},cloudslime:{k:'gslime',tint:'#cfe6ff'},kingslime:{k:'kingslime'},worm:{k:'worm'},skeletron:{k:'skeletron'},wall:{k:'wall'},twins:{k:'twins'},dragon:{k:'dragon'},bslime:{k:'gslime',tint:'#3a8de0'},rslime:{k:'gslime',tint:'#e04040'},pslime:{k:'gslime',tint:'#9a4ae0'},
  iceslime:{k:'gslime',tint:'#9fd4f0'},lavaslime:{k:'gslime',tint:'#ff6a20'},hslime:{k:'gslime',tint:'#f080ff',s:1.2},
  zombie:{k:'zombie',walk:[0,1,2,3,4,5],hurt:6},skeleton:{k:'skeleton',walk:[0,1,2,3],atk:[4,5],hurt:6},
  dskel:{k:'skeleton',walk:[0,1,2,3],atk:[4,5],hurt:6,tint:'#c89058'},armorskel:{k:'skeleton',walk:[0,1,2,3],atk:[4,5],hurt:6,tint:'#7090d0',s:1.08},
