@@ -2415,8 +2415,9 @@ async function startCloud(){
  LS.set('tc_cloudcode',code);
  {let h=[];try{h=JSON.parse(LS.get('tc_cloudhist')||'[]')}catch(e){}h=[code,...h.filter(c=>c!==code)].slice(0,8);LS.set('tc_cloudhist',JSON.stringify(h))}
  menuMsg('みんなのワールドを読み込み中…');
- let data=null;
- try{const r=await fetch(CLOUD_DB+'/worlds/'+encodeURIComponent(code)+'.json');if(r.ok)data=await r.json()}catch(e){}
+ let data=null,netOk=true;
+ try{const r=await fetch(CLOUD_DB+'/worlds/'+encodeURIComponent(code)+'.json');if(r.ok)data=await r.json();else netOk=false}catch(e){netOk=false}
+ if(!netOk){menuMsg('クラウドに接続できないので、この端末のワールドで開始します');mode='solo';cloudCode='';startGame();return}
  let cloudWorld=null;
  try{if(data&&data.data)cloudWorld=JSON.parse(data.data)}catch(e){}
  const hadCloud=!!(cloudWorld&&cloudWorld.seed!=null);
@@ -3943,8 +3944,8 @@ function titleLoop(){
 setupTitle();titleLoop();
 const qs=new URLSearchParams(location.search);if(qs.get('cloud'))$('cloudcode').value=qs.get('cloud');
 renderSlots();
-$('solo').onclick=()=>{mode='solo';startGame()};
-$('startbtn').onclick=()=>{mode='solo';startGame()};
+$('solo').onclick=()=>{const c=issueSlotCode(slot);$('cloudcode').value=c;startCloud()};
+$('startbtn').onclick=()=>{const c=issueSlotCode(slot);$('cloudcode').value=c;startCloud()};
 $('cloudmain').onclick=()=>{const s=$('sheet');s.classList.remove('hide');$('cloudcode').focus();$('cloudcode').select()};
 $('sheetbtn').onclick=()=>{$('sheet').classList.toggle('hide')};
 $('helpbtn').onclick=()=>{const s=$('sheet');s.classList.remove('hide');s.classList.toggle('showhelp')};
