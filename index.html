@@ -317,6 +317,18 @@ hr{border-color:rgba(233,220,180,.25)!important}
 #tdig{right:calc(205px + env(safe-area-inset-right))!important;bottom:calc(100px + env(safe-area-inset-bottom))!important}
 #thook{right:calc(290px + env(safe-area-inset-right))!important;bottom:calc(18px + env(safe-area-inset-bottom))!important}
 }
+
+/* レイアウト修正 2026-12-11 */
+#sheet{box-sizing:border-box;max-width:100%;overflow-x:hidden}
+#sheet *{box-sizing:border-box;max-width:100%}
+#sheet button{white-space:normal;word-break:break-all}
+#sheet input{min-width:0}
+#title{overflow-x:hidden}
+@media (orientation:landscape) and (max-height:520px){
+ #mini{width:84px;height:54px}
+ #right{transform:scale(.85);transform-origin:top right}
+ .tbtn{transform:scale(.78);transform-origin:bottom right}
+}
 </style>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </head>
