@@ -2006,6 +2006,14 @@ function pickEnemy(zone,tx){
  }
 }
 function spawnTick(){
+ // ボスの自然湧き: 夜の地表でまれに巨大な目・大ミミズ・キングスライム、空で天空の竜、地獄で地獄の壁
+ if(!enemies.some(e=>e.boss)&&Math.random()<1/9000){
+  const tx=Math.floor((me.x+10)/TS),ty=Math.floor((me.y+20)/TS),zone=zoneAt(tx,ty);
+  if(zone==='surface'&&!flags.day)hostSummon(['eye','worm','kingslime'][(Math.random()*3)|0],me.x,me.y);
+  else if(zone==='sky')hostSummon('dragon',me.x,me.y);
+  else if(zone==='hell')hostSummon('wall',me.x,me.y);
+  else if(zone==='dungeon')hostSummon('skeletron',me.x,me.y);
+ }
  const plist=[me,...Object.values(players)].filter(p=>p&&!p.dead&&p.x!=null);
  for(const p of plist){
   const tx=Math.floor((p.x+10)/TS),ty=Math.floor((p.y+20)/TS),zone=zoneAt(tx,ty);
