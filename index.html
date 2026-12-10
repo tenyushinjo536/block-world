@@ -2753,13 +2753,31 @@ function hud(){
   if(st.dataset.t!==txt){st.dataset.t=txt;st.innerHTML=esc(txt)+(mode!=='solo'?' <button class="small" id="share">招待</button>':'');if($('share'))$('share').onclick=share}}
 }
 function hearts(){const n=Math.ceil(me.maxhp/20);let s='';const full=me.hp/20;for(let i=0;i<n;i++)s+='<img src="'+(i<Math.floor(full)?(i>=20?hudImg.gold:hudImg.full):i<full?hudImg.half:hudImg.empty)+'">';return s}
+function goCloudFromSolo(){
+ const code=issueSlotCode(slot);
+ menuMsg('');toast('みんなのワールドに切り替え中…');
+ try{peer=new Peer(roomId('C-'+code))}catch(e){toast('通信ライブラリを読み込めませんでした');return}
+ peer.on('open',()=>{mode='host';myId='host';cloudCode=code;roomCode=code;
+  cloudPut();clearInterval(cloudSaveT);cloudSaveT=setInterval(()=>cloudPut(),30000);
+  announce('☁ みんなのワールドになりました。招待コード '+code);share()});
+ peer.on('error',e=>{toast(e.type==='unavailable-id'?'このコードのワールドはすでに誰かが開いています':'エラー: '+e.type)});
+ peer.on('connection',c=>{
+  c.on('open',()=>{
+   if(conns.length>=7){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
+   conns.push(c);
+   c.send({t:'init',w:worldSave(),id:c.peer,npcs:npcs.map(n=>({id:n.id,kind:n.kind,x:n.x,y:n.y,home:n.home}))});
+  });
+  c.on('data',m=>handleHostMsg(m,c));
+  c.on('close',()=>{conns=conns.filter(x=>x!==c);const pp=players[c.peer];delete players[c.peer];for(const [k,v] of chestLocks)if(v===c.peer)chestLocks.delete(k);bcast({t:'leave',id:c.peer});if(pp)announceAll(pp.name+' が退出しました')});
+ });
+}
 function share(){
  const u=location.origin+location.pathname+'?cloud='+(cloudCode||roomCode);
  if(navigator.share)navigator.share({title:'KNUCKLE FIST',text:'一緒に遊ぼう！招待コード '+(cloudCode||roomCode),url:u}).catch(()=>{});
  else{try{navigator.clipboard.writeText(u);toast('招待リンクをコピーしました')}catch(e){prompt('このリンクを送ってください',u)}}
 }
 // ---------- メニュー（一時停止）----------
-function togglePause(force){paused=force!=null?force:!paused;$('pause').classList.toggle('hide',!paused);$('pvpbtn').textContent='⚔ PvP：'+(me.pvp===false?'オフ':'オン');{const ib=$('invitebtn');ib.style.display=mode==='solo'?'none':'';ib.textContent='☁ 招待リンクを送る（コード：'+(cloudCode||roomCode)+'）';ib.onclick=share}
+function togglePause(force){paused=force!=null?force:!paused;$('pause').classList.toggle('hide',!paused);$('pvpbtn').textContent='⚔ PvP：'+(me.pvp===false?'オフ':'オン');{const ib=$('invitebtn');if(mode==='solo'){ib.textContent='☁ みんなのワールドにして招待する（コード：'+issueSlotCode(slot)+'）';ib.onclick=()=>{togglePause(false);goCloudFromSolo()}}else{ib.textContent='☁ 招待リンクを送る（コード：'+(cloudCode||roomCode)+'）';ib.onclick=share}}
  $('pausehelp').innerHTML='ワールド：'+esc(worldName())+'<br>倒した敵 '+me.kills+'・倒れた回数 '+me.deaths+'<br>'+(mode!=='solo'?'マルチプレイ中はゲームは止まりません':'')+'<br><br>'+esc(HOUSE_HELP)+'<br>次に来るNPC → '+esc(nextNPCHint())}
 $('menubtn').onclick=()=>togglePause();
 $('invbtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(shopOpen)closeShop();toggleInv()});$('resume').onclick=()=>togglePause(false);$('bestbtn').onclick=()=>{openBestiary()};$('closebest').onclick=()=>{closeBestiary()};
