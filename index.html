@@ -792,7 +792,7 @@ const BOSS={
   drops:[['demonore',1,30,60],['lheal',1,5,10]],oneof:['wbow','gbow','missile'],msg:'巨大な目がこちらを見つめている…',flag:'eye'},     // [T]
  worm:{name:'大ミミズ',hp:4000,dmg:22,def:2,w:30,h:30,col:'#8a5ac8',ai:'worm',seg:30,money:[20000,20000],
   drops:[['demonore',1,40,70],['shadowscale',1,15,25],['lheal',1,5,10]],msg:'大地が揺れる…大ミミズだ！'},
- skeletron:{name:'骨の守護者',hp:4400,dmg:32,def:10,w:80,h:80,col:'#e8e0d0',ai:'skeletron',money:[50000,50000],
+ skeletron:{name:'骨の守護者',hp:3000,dmg:25,def:10,w:80,h:80,col:'#e8e0d0',ai:'skeletron',money:[50000,50000],
   drops:[['bone',1,20,40],['heal',1,5,10]],oneof:['flintlock','waterbolt','shield'],msg:'骨の守護者が目を覚ました！'},
  wall:{name:'地獄の壁',hp:6000,dmg:50,def:12,w:120,h:0,col:'#a33',ai:'wall',money:[80000,80000],
   drops:[['heal',1,5,10],['minishark',.3,1,1]],oneof:['wemblem','remblem','semblem'],msg:'地獄の壁が迫ってくる！'},
@@ -1946,7 +1946,7 @@ function pickEnemy(zone,tx){
  if(flags.events.goblinsActive&&zone==='surface')return P([['goblin',5],['goblinw',2],['goblins',1.5]]);
  switch(zone){
   case'sky':return P([['harpy',3],['wyvernlet',1.5]]);
-  case'dungeon':return P([['dskel',6],['bat',1],['armorskel',2]]);
+  case'dungeon':return P([['dskel',5],['bat',1.5],['armorskel',2],['eater',1.5],['wraith',1],['skeleton',1.5]]);
   case'hell':return P([['hellbat',4],['lavaslime',3],['imp',2],['demon',1.2]]);
   case'cavern':return P([['skeleton',3],['pslime',2],['bat',2],['rslime',1],['armorskel',2],['hslime',1.5]]);
   case'under':return P([['bslime',2],['rslime',2],['bat',2],['skeleton',1],['armorskel',.7]]);
