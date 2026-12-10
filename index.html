@@ -166,12 +166,30 @@ input{font-family:inherit;font-size:16px;padding:9px;border-radius:4px;border:2p
 .h1{left:-12%;width:75%;height:118px;background:#5E9C4F}
 .h2{right:-14%;width:80%;height:84px;background:#4C8A41}
 .grass{position:absolute;left:0;right:0;bottom:0;height:26px;background:repeating-linear-gradient(90deg,#67B356 0 7px,#5AA64A 7px 14px)}
+
+.logo-main{background:linear-gradient(#FFE9A8,#FFCD75 45%,#F29B38 75%,#D96F1E);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;text-shadow:none;filter:drop-shadow(0 3px 0 #7A3E10) drop-shadow(0 6px 6px rgba(0,0,0,.3));animation:logoIn .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes logoIn{from{transform:rotate(-2deg) translateY(-46px) scale(.8);opacity:0}to{transform:rotate(-2deg) translateY(0) scale(1);opacity:1}}
+.splash{position:absolute;right:0;bottom:-8px;color:#FFFF54;font-weight:900;font-size:15px;text-shadow:2px 2px 0 #3F3F00;white-space:nowrap;animation:splashPulse .5s ease-in-out infinite alternate}
+@keyframes splashPulse{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(-8deg) scale(1.09)}}
+.badges span{animation:fadeUp .5s both}
+.badges span:nth-child(2){animation-delay:.08s}.badges span:nth-child(3){animation-delay:.16s}.badges span:nth-child(4){animation-delay:.24s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mount{position:absolute;bottom:64px;left:0;right:0;height:150px;background:linear-gradient(#8FB6D9,#7FA8CC);clip-path:polygon(0 100%,8% 45%,16% 78%,26% 30%,36% 70%,47% 38%,58% 74%,68% 26%,78% 66%,88% 42%,100% 80%,100% 100%);opacity:.85}
+.farhill{position:absolute;bottom:0;left:-10%;width:120%;height:150px;background:#8FC97F;border-radius:50% 50% 0 0/100% 100% 0 0;opacity:.9}
+.treeline{position:absolute;bottom:92px;left:0;right:0;height:46px;background:#3F7A38;clip-path:polygon(0 100%,2% 25%,4% 100%,6% 25%,8% 100%,10% 25%,12% 100%,14% 25%,16% 100%,18% 25%,20% 100%,22% 25%,24% 100%,26% 25%,28% 100%,30% 25%,32% 100%,34% 25%,36% 100%,38% 25%,40% 100%,42% 25%,44% 100%,46% 25%,48% 100%,50% 25%,52% 100%,54% 25%,56% 100%,58% 25%,60% 100%,62% 25%,64% 100%,66% 25%,68% 100%,70% 25%,72% 100%,74% 25%,76% 100%,78% 25%,80% 100%,82% 25%,84% 100%,86% 25%,88% 100%,90% 25%,92% 100%,94% 25%,96% 100%,98% 25%,100% 100%)}
+#titleScene{position:absolute;left:0;right:0;bottom:0;width:100%;height:190px;image-rendering:pixelated}
+.fg{position:absolute;bottom:0;width:32%;height:88px;background:#2E5D2A}
+.fg.l{left:-6%;border-radius:0 100% 0 0/0 100% 0 0}
+.fg.r{right:-6%;border-radius:100% 0 0 0/100% 0 0}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(20,30,60,.38) 100%)}
+.box button{transition:transform .08s}
+.box button:active{transform:scale(.97)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="menu"><div class="scene"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="hill h1"></div><div class="hill h2"></div><div class="grass"></div></div><div class="box">
-  <div class="logo"><div class="burst">✹</div><div class="logo-main">KNUCKLE<br>FIST</div><div class="logo-sub">DIG. PUNCH. BEFRIEND.</div></div>
+<div id="menu"><div class="scene"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="mount"></div><div class="farhill"></div><div class="treeline"></div><div class="hill h1"></div><div class="hill h2"></div><div class="grass"></div><canvas id="titleScene" width="480" height="95"></canvas><div class="fg l"></div><div class="fg r"></div><div class="vig"></div></div><div class="box">
+  <div class="logo"><div class="burst">✹</div><div class="logo-main">KNUCKLE<br>FIST</div><div class="logo-sub">DIG. PUNCH. BEFRIEND.</div><div class="splash" id="splash"></div></div>
   <div class="badges"><span>👊 3段コンボ＆大技</span><span>🐾 モンスターを仲間に</span><span>👹 ボス7体</span><span>🌐 マルチ対応</span></div>
   <div class="row"><input id="name" placeholder="名前" maxlength="12"><input id="hue" type="range" min="0" max="359" value="20" style="padding:0" title="上着の色"></div>
   <div class="row" style="gap:6px;align-items:center"><span style="font-size:11px;opacity:.85">色:</span><button class="huechip" data-h="0" style="background:hsl(0,65%,52%)" title="赤"></button><button class="huechip" data-h="25" style="background:hsl(25,65%,52%)" title="オレンジ"></button><button class="huechip" data-h="50" style="background:hsl(50,65%,52%)" title="黄"></button><button class="huechip" data-h="120" style="background:hsl(120,65%,52%)" title="緑"></button><button class="huechip" data-h="190" style="background:hsl(190,65%,52%)" title="水色"></button><button class="huechip" data-h="220" style="background:hsl(220,65%,52%)" title="青"></button><button class="huechip" data-h="270" style="background:hsl(270,65%,52%)" title="紫"></button><button class="huechip" data-h="320" style="background:hsl(320,65%,52%)" title="ピンク"></button></div>
@@ -3593,6 +3611,40 @@ function backToTitle(){
 // ---------- メニュー ----------
 $('name').value=LS.get('tc_name')||'';$('hue').value=LS.get('tc_hue')||20;
 document.querySelectorAll('.huechip').forEach(b=>b.onclick=()=>{$('hue').value=b.dataset.h});
+// タイトル画面：ランダムな一言（スプラッシュ）と小さな生き物アニメーション [A]
+const SPLASH=['スライムも仲間！','旋風昇龍！','掘れ！殴れ！仲間にしろ！','ボスは7体！','友だちと一緒に！','テイム率アップ中！','拳はツルハシより強し！','ブロックを置こう！','地下には宝が眠る！','今日もいい掘り日和！'];
+$('splash').textContent=SPLASH[Math.random()*SPLASH.length|0];
+(function(){const cv=$('titleScene');if(!cv)return;const g=cv.getContext('2d');let t=0;
+ function px(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ function hero(x,y,punch,bob){const hue=$('hue').value;
+  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x+7,y+24,11,3,0,0,7);g.fill();
+  const yy=y+bob;
+  px(x+3,yy+14,4,9,'#3B4A8C');px(x+8,yy+14,4,9,'#33417D');
+  px(x+2,yy+22,5,2,'#5B3413');px(x+8,yy+22,5,2,'#5B3413');
+  px(x+2,yy+6,11,9,'hsl('+hue+',65%,52%)');px(x+4,yy+8,7,7,'#F4F4F4');
+  px(x+3,yy-4,9,10,'#F2C49B');px(x+2,yy-7,11,5,'#E8B33C');px(x+2,yy-3,3,7,'#E8B33C');
+  px(x+9,yy,2,2,'#222');
+  if(punch){px(x+13,yy+7,9,4,'#F2C49B');px(x+20,yy+6,5,6,'#FFD94D')}
+  else px(x+12,yy+8,3,7,'hsl('+hue+',65%,45%)');
+ }
+ function slime(x,y,sq){const w=16+sq*4,h=12-sq*3;
+  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x+8,y+13,10,2.6,0,0,7);g.fill();
+  g.fillStyle='#57C24A';g.beginPath();g.ellipse(x+8,y+13-h/2,w/2,h/2,0,Math.PI,0);g.fill();g.fillRect(x+8-w/2,y+13-h/2,w,h/2);
+  px(x+4,y+13-h+3,2,3,'#1E3A1E');px(x+11,y+13-h+3,2,3,'#1E3A1E');
+  px(x+3,y+13-h+1,3,2,'rgba(255,255,255,.65)');
+ }
+ function bird(x,y,f){g.strokeStyle='rgba(40,60,90,.8)';g.lineWidth=1.4;g.beginPath();const w=Math.sin(f)*2.4;g.moveTo(x-5,y+w);g.quadraticCurveTo(x-2,y-2.4,x,y);g.quadraticCurveTo(x+2,y-2.4,x+5,y+w);g.stroke()}
+ function frame(){requestAnimationFrame(frame);if($('menu').classList.contains('hide'))return;t++;
+  g.clearRect(0,0,480,95);
+  bird((t*.35)%540-30,14+Math.sin(t*.05)*3,t*.25);
+  bird((t*.28+190)%540-30,24+Math.cos(t*.04)*3,t*.25+2);
+  const cyc=t%210,punch=(cyc>150&&cyc<162),bob=Math.round(Math.sin(t*.09)*1);
+  hero(64,58,punch,bob);
+  const hop=Math.abs(Math.sin(t*.07)),sx=388+Math.sin(t*.011)*26;
+  slime(sx,70-hop*10,hop>.92?.7:0);
+  if(punch){g.fillStyle='rgba(255,230,140,.95)';const cx=64+30,cy=58+9;for(let i=0;i<6;i++){const a=i/6*Math.PI*2+t*.2;g.fillRect(cx+Math.cos(a)*9,cy+Math.sin(a)*9,2,2)}}
+ }
+ frame();})();
 const qs=new URLSearchParams(location.search);if(qs.get('room'))$('code').value=qs.get('room');
 renderSlots();
 $('solo').onclick=()=>{mode='solo';startGame()};
