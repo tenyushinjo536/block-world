@@ -2189,7 +2189,7 @@ function palTick(){
    if(p.hp<=0){p.down=30*60;announce(palName(p.ref)+'はたおれてしまった…（30秒後に復活）');for(let i=0;i<10;i++)puff(px,py,EN[p.type].col,1)}break}
  }
 }
-// ---------- 控えの仲間（拠点）[A] 普段は復活地点の近くで過ごし、襲撃時だけ一緒に戦う ----------
+// ---------- 控えの仲間（拠点）[A] 復活地点（初期スポーン／セーブブロック）の近くで過ごし、近づいた敵とはいつでも戦う ----------
 let homePals=[];
 function homeAnchor(){const sp=me.spawn&&me.spawn[seed];return{x:(sp?sp[0]:spawnTX)*TS,y:(sp?sp[1]:spawnTY)*TS}}
 function syncHomePals(){
@@ -2200,14 +2200,18 @@ function syncHomePals(){
 }
 function homePalTick(){
  syncHomePals();if(!homePals.length)return;
- const raid=!!(flags.events.goblinsActive||flags.blood),a=homeAnchor();
+ const a=homeAnchor();
  homePals.forEach((p,idx)=>{
   p.t++;if(p.flashT>0)p.flashT--;if(p.iframes>0)p.iframes--;if(p.shootCD>0)p.shootCD--;
   if(p.down>0){if(--p.down<=0){const st=palStats(p.ref);p.hp=st.maxhp;p.maxhp=st.maxhp;p.x=a.x;p.y=a.y-12;announce(palName(p.ref)+'が拠点に戻ってきた')}return}
   const px=p.x+p.w/2,py=p.y+p.h/2;
   if(Math.hypot(me.x-px,me.y-py)>TS*48)return;
-  let tgt=null,bd=TS*10;
-  if(raid)for(const e of enemies){if(e.ai==='wall')continue;const d=Math.hypot(e.x+e.w/2-px,e.y+e.h/2-py);if(d<bd){bd=d;tgt=e}}
+  let tgt=null,bd=TS*12;
+  // 拠点（復活地点）から16マス以内に入った敵だけを迎え撃つ。遠くの敵は追わない
+  for(const e of enemies){if(e.ai==='wall'||e.dead)continue;const ex=e.x+e.w/2,ey=e.y+e.h/2;
+   if(Math.hypot(ex-a.x,ey-a.y)>TS*16)continue;
+   const d=Math.hypot(ex-px,ey-py);if(d<bd){bd=d;tgt=e}}
+  if(!tgt&&tick%120===0&&p.hp<p.maxhp)p.hp=Math.min(p.maxhp,p.hp+1); // 平時は少しずつ回復
   const gx=tgt?tgt.x+tgt.w/2:a.x+(idx-(homePals.length-1)/2)*40+Math.sin((tick+p.t)/240)*18;
   const gy=tgt?tgt.y+tgt.h/2:a.y-14;
   const st=palStats(p.ref);
@@ -2224,7 +2228,6 @@ function homePalTick(){
    if(p.onGround&&(bl||(gy<py-TS*2&&Math.abs(dx)<TS*3)))p.vy=-6.5;
   }
   if(Math.abs(p.vx)>.1)p.dir=Math.sign(p.vx);
-  if(!raid)return;
   const sht=EN[p.type].shoot;
   if(sht&&tgt&&p.shootCD<=0){const P=PROJ[sht]||{},a2=Math.atan2(tgt.y+tgt.h/2-py,tgt.x+tgt.w/2-px),spd=sht==='fireball'?5:sht==='feather'?6:3;
    spawnProj({type:sht,x:px,y:py,vx:Math.cos(a2)*spd,vy:Math.sin(a2)*spd,dmg:Math.round(st.atk*(P.mul||1)),kb:2,owner:myId,life:150,grav:P.grav||0});p.shootCD=sht==='fireball'?90:110}
