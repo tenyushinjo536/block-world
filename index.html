@@ -4222,5 +4222,14 @@ $('cloud').onclick=()=>startCloud();{const cc=slotCode(slot)||LS.get('tc_cloudco
 $('sound').textContent='効果音：'+(soundOn?'オン':'オフ');
 
 </script>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+ const b=document.createElement('button');b.textContent='\u26F6 全画面';
+ b.style.cssText='position:fixed;right:10px;top:10px;z-index:99999;padding:8px 14px;border-radius:999px;border:2px solid #d4af37;background:rgba(20,30,60,.85);color:#fff;font-size:14px';
+ b.onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen()};
+ document.addEventListener('fullscreenchange',()=>{b.style.display=document.fullscreenElement?'none':''});
+ document.body.appendChild(b);
+});
+</script>
 </body>
 </html>
