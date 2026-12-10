@@ -2272,9 +2272,10 @@ function removeEnemy(e){enemies=enemies.filter(x=>x!==e);sendNet({t:'kill',id:e.
 function contactTick(){
  if(me.dead)return;
  // 体の当たり判定: 無敵時間（ダッシュ等）中はすり抜け、それ以外は押し出される
+ const touching=new Set();
  if(me.iframes<=0)for(const e of enemies){
   if(e.friendly||e.ai==='wall'||e.ai==='worm')continue;
-  if(ov(me.x,me.y,e.x,e.y,e.w,e.h)){
+  if(ov(me.x,me.y,e.x,e.y,e.w,e.h)){touching.add(e);
    const gx=Math.sign(me.x+PW/2-(e.x+e.w/2))||1;
    const nx=gx>0?e.x+e.w+1:e.x-PW-1;
    if(!boxHit(nx,me.y,PW,PH)){me.x=nx;if(Math.sign(me.vx)!==gx)me.vx=gx*1.5}
@@ -2292,7 +2293,7 @@ function contactTick(){
   if(e.ai==='worm'){if(ov(px,py,e.x-e.w/2,e.y-e.h/2,e.w,e.h))hit=true;else for(const s of e.segs)if(ov(px,py,s.x-e.w/2+4,s.y-e.h/2+4,e.w-8,e.h-8)){hit=true;break}}
   else if(e.ai==='wall'){if(py>LAYER.HELL*TS-200){if(px+PW>e.x&&px<e.x+e.w)hit=true;
     else if((e.dir>0&&px+PW<e.x)||(e.dir<0&&px>e.x+e.w)){me.x=e.dir>0?e.x+e.w+24:e.x-24-PW;me.vx=e.dir*4;hurt(e.dmg,'地獄の壁の舌',e.dir);announce('壁に引きずり込まれた！');break}}}  // [T] 後ろに回ると引き寄せられる
-  else hit=ov(px,py,e.x,e.y,e.w,e.h);
+  else hit=ov(px,py,e.x,e.y,e.w,e.h)||touching.has(e);
   if(me.shielding&&e.ai!=='wall'&&e.ai!=='worm'){const S=shieldRect();if(ov(S.x,S.y,e.x,e.y,e.w,e.h)||ov(S.x+S.w-PW,S.y,e.x,e.y,e.w,e.h)){   // 盾に触れた敵は止まって弾かれる（すり抜けない）
     if(!e.boss){e.x=me.f>0?Math.max(e.x,S.x+S.w):Math.min(e.x,S.x-e.w);e.vx=me.f*4;e.vy=Math.min(e.vy,-2);e.stun=Math.max(e.stun||0,20)}
     if(me.iframes<=0){sfx('tink');me.vx=-me.f*Math.min(6,2.5+e.dmg*.08);me.iframes=10}hit=false}}
