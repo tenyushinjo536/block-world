@@ -1283,6 +1283,12 @@ function touchTile(px,py,w,h,t){const x0=Math.floor(px/TS),x1=Math.floor((px+w-1
 // ---------- 物理（1tick）----------
 function physTick(inp){
  if(me.dead){if(--me.dead<=0)respawn();return}
+ if(boxHit(me.x,me.y,PW,PH)){ // 壁にめり込んだら空きへ押し出す
+  let fixed=false;
+  for(let d=1;d<=TS*2&&!fixed;d++)for(const [dx,dy] of [[0,-d],[d,0],[-d,0],[0,d],[d,-d],[-d,-d]]){
+   if(!boxHit(me.x+dx,me.y+dy,PW,PH)){me.x+=dx;me.y+=dy;fixed=true;break}
+  }
+ }
  if(me.sq)me.sq=Math.abs(me.sq)<.1?0:me.sq*.82;if(me.hurtT>0)me.hurtT--;if(me.landT>0)me.landT--;
  if(me.stun>0&&me.stunFrom&&!(me.tripT>0)&&tick-me.stunFrom>=40&&(inp.jump||inp.attack)){me.stun=0;me.combo=null}   // ひるみキャンセル（40F）
  const stn=me.stun>0||me.shielding||me.smashCharge>0;   // スマッシュのため中も動けない   // ひるみ中・ガード中は移動できない（ガード中は向きだけ変えられる）
@@ -2264,8 +2270,12 @@ function contactTick(){
   if(e.friendly||e.ai==='wall'||e.ai==='worm')continue;
   if(ov(me.x,me.y,e.x,e.y,e.w,e.h)){
    const gx=Math.sign(me.x+PW/2-(e.x+e.w/2))||1;
-   me.x=gx>0?e.x+e.w+1:e.x-PW-1;
-   if(Math.sign(me.vx)!==gx)me.vx=gx*1.5;
+   const nx=gx>0?e.x+e.w+1:e.x-PW-1;
+   if(!boxHit(nx,me.y,PW,PH)){me.x=nx;if(Math.sign(me.vx)!==gx)me.vx=gx*1.5}
+   else if(!e.boss){ // 壁際では敵の方が押し出される（プレイヤーにも体がある）
+    const ex=gx>0?me.x-e.w-1:me.x+PW+1;
+    if(!eHit(ex,e.y,e.w,e.h))e.x=ex;
+   }
   }
  }
  if(me.iframes>0)return;
