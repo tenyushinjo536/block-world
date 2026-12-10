@@ -372,7 +372,7 @@ hr{border-color:rgba(233,220,180,.25)!important}
     <div class="row" style="margin-top:6px"><button class="small" id="lootall">全部取る</button><button class="small sub" id="depall">全部入れる</button><button class="small sub" id="closechest">閉じる</button></div></div>
   <div id="npc" class="panel hide"><h3 id="npcname"></h3><p id="npctext"></p><div class="btns" id="npcbtns"></div></div>
   <div id="shop" class="panel hide"><h3 id="shopname">ショップ</h3><div id="shoplist"></div><div id="sellzone">売りたいアイテムを持ってここをタップ</div><div style="text-align:right;margin-top:6px"><button class="small sub" id="closeshop">閉じる</button></div></div>
-  <div id="pause" class="panel hide"><h3>メニュー</h3><button id="bestbtn">📖 モンスター図鑑</button><button id="resume">ゲームに戻る</button><button id="sound" class="sub">効果音：オン</button><button id="pvpbtn" class="sub">⚔ PvP：オン</button><button id="invitebtn" class="sub">☁ 招待リンクを送る</button><button id="quit" class="red">保存してタイトルへ</button><div class="help" id="pausehelp"></div></div>
+  <div id="pause" class="panel hide"><h3>メニュー</h3><button id="bestbtn">📖 モンスター図鑑</button><button id="resume">ゲームに戻る</button><button id="sound" class="sub">効果音：オン</button><button id="pvpbtn" class="sub">⚔ PvP：オン</button><button id="fsbtn" class="sub">⛶ 全画面：オフ</button><button id="invitebtn" class="sub">☁ 招待リンクを送る</button><button id="quit" class="red">保存してタイトルへ</button><div class="help" id="pausehelp"></div></div>
   <div id="bestiary" class="panel hide" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,94vw)"><h3>📖 モンスター図鑑 <span id="bestcount" style="font-size:12px;color:#abd"></span></h3><div id="bestlist" style="display:flex;flex-direction:column;gap:3px;max-height:68vh;overflow:auto"></div><div style="text-align:right;margin-top:6px"><button class="small sub" id="closebest">閉じる</button></div></div>
   <canvas id="bigmap" class="hide"></canvas><div id="tip" class="hide"></div><div id="held"></div>
   <div id="touch" class="hide">
@@ -3065,7 +3065,7 @@ function share(){
  else{try{navigator.clipboard.writeText(u);toast('招待リンクをコピーしました')}catch(e){prompt('このリンクを送ってください',u)}}
 }
 // ---------- メニュー（一時停止）----------
-function togglePause(force){paused=force!=null?force:!paused;$('pause').classList.toggle('hide',!paused);$('pvpbtn').textContent='⚔ PvP：'+(me.pvp===false?'オフ':'オン');{const ib=$('invitebtn');if(mode==='solo'){ib.textContent='☁ みんなのワールドにして招待する（コード：'+issueSlotCode(slot)+'）';ib.onclick=()=>{togglePause(false);goCloudFromSolo()}}else{ib.textContent='☁ 招待リンクを送る（コード：'+(cloudCode||roomCode)+'）';ib.onclick=share}}
+function togglePause(force){paused=force!=null?force:!paused;$('pause').classList.toggle('hide',!paused);$('pvpbtn').textContent='⚔ PvP：'+(me.pvp===false?'オフ':'オン');$('fsbtn').textContent='⛶ 全画面：'+(document.fullscreenElement?'オン':'オフ');{const ib=$('invitebtn');if(mode==='solo'){ib.textContent='☁ みんなのワールドにして招待する（コード：'+issueSlotCode(slot)+'）';ib.onclick=()=>{togglePause(false);goCloudFromSolo()}}else{ib.textContent='☁ 招待リンクを送る（コード：'+(cloudCode||roomCode)+'）';ib.onclick=share}}
  $('pausehelp').innerHTML='ワールド：'+esc(worldName())+'<br>倒した敵 '+me.kills+'・倒れた回数 '+me.deaths+'<br>'+(mode!=='solo'?'マルチプレイ中はゲームは止まりません':'')+'<br><br>'+esc(HOUSE_HELP)+'<br>次に来るNPC → '+esc(nextNPCHint())}
 $('menubtn').onclick=()=>togglePause();
 $('invbtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(shopOpen)closeShop();toggleInv()});$('resume').onclick=()=>togglePause(false);$('bestbtn').onclick=()=>{openBestiary()};$('closebest').onclick=()=>{closeBestiary()};
@@ -4245,6 +4245,13 @@ addEventListener('DOMContentLoaded',()=>{
  b.onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen()};
  document.addEventListener('fullscreenchange',()=>{b.style.display=document.fullscreenElement?'none':''});
  document.body.appendChild(b);
+});
+</script>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+ const b=document.getElementById('fsbtn');if(!b)return;
+ b.onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen()};
+ document.addEventListener('fullscreenchange',()=>{b.textContent='\u26F6 全画面：'+(document.fullscreenElement?'オン':'オフ')});
 });
 </script>
 </body>
