@@ -1925,21 +1925,21 @@ function zoneAt(tx,ty){
  return'under';
 }
 function pickEnemy(zone,tx){
- const hm=flags.hm,night=!flags.day,b=bio[Math.max(0,Math.min(W-1,tx))];
+ const night=!flags.day,b=bio[Math.max(0,Math.min(W-1,tx))];
  const P=a=>{let s=0;for(const x of a)s+=x[1];let r=Math.random()*s;for(const x of a){r-=x[1];if(r<=0)return x[0]}return a[0][0]};
  if(flags.events.goblinsActive&&zone==='surface')return P([['goblin',5],['goblinw',2],['goblins',1.5]]);
  switch(zone){
-  case'sky':return hm?P([['harpy',3],['wyvernlet',2]]):'harpy';
-  case'dungeon':return P([['dskel',6],['bat',1]].concat(hm?[['armorskel',3]]:[]));
+  case'sky':return P([['harpy',3],['wyvernlet',1.5]]);
+  case'dungeon':return P([['dskel',6],['bat',1],['armorskel',2]]);
   case'hell':return P([['hellbat',4],['lavaslime',3],['imp',2],['demon',1.2]]);
-  case'cavern':return P([['skeleton',3],['pslime',2],['bat',2],['rslime',1]].concat(hm?[['armorskel',3],['hslime',2]]:[]));
-  case'under':return P([['bslime',2],['rslime',2],['bat',2],['skeleton',.5]].concat(hm?[['armorskel',1]]:[]));
+  case'cavern':return P([['skeleton',3],['pslime',2],['bat',2],['rslime',1],['armorskel',2],['hslime',1.5]]);
+  case'under':return P([['bslime',2],['rslime',2],['bat',2],['skeleton',1],['armorskel',.7]]);
   default:
-   if(night)return P([['zombie',5],['deye',4]].concat(b==='corrupt'?[['eater',4]]:[]).concat(hm?[['wraith',2]]:[]));
+   if(night)return P([['zombie',5],['deye',4],['wraith',1.2]].concat(b==='corrupt'?[['eater',4]]:[]));
    if(b==='corrupt')return P([['eater',3],['bslime',1]]);
-   if(b==='snow')return P([['iceslime',3],['bslime',1]]);
-   if(b==='desert')return P([['bslime',2]].concat(hm?[['mummy',2]]:[['gslime',1]]));
-   return P([['gslime',3],['bslime',2]].concat(hm?[['pixie',1]]:[]));
+   if(b==='snow')return P([['iceslime',3],['bslime',1],['pixie',.6]]);
+   if(b==='desert')return P([['bslime',2],['gslime',1],['mummy',1.5]]);
+   return P([['gslime',3],['bslime',2],['pixie',.8],['deye',.5]]);
  }
 }
 function spawnTick(){
