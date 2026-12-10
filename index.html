@@ -4144,7 +4144,7 @@ function readSlot(i){try{return JSON.parse(LS.get('tc_w'+i))}catch(e){return nul
 function renderSlots(){
  let h='';for(let i=1;i<=3;i++){const d=readSlot(i);const m=d&&d.meta;
   const sc=d?slotCode(i):null;
-  h+='<div class="wslot'+(i===slot?' sel':'')+'" data-s="'+i+'"><b>ワールド'+i+'</b><span>'+(d?((m?m.day+1:1)+'日目・ボス'+(m?m.bosses:0)+'/7'+(m&&m.hm?'・ハードモード':'')):'（新しい世界）')+'</span><span style="font-size:11px;opacity:.85">'+(sc?'☁ 招待コード '+sc:'作成すると招待コードが発行されます')+'</span>'+(d?'<button class="small red del" data-d="'+i+'">削除</button>':'')+'</div>'}
+  h+='<div class="wslot'+(i===slot?' sel':'')+'" data-s="'+i+'"><b>ワールド'+i+'</b><span>'+(d?((m?m.day+1:1)+'日目・ボス'+(m?m.bosses:0)+'/7'+(m&&m.hm?'・ハードモード':'')):'（新しい世界）')+'</span><span style="display:block;font-size:11px;opacity:.85;margin-top:2px">'+(sc?'☁ 招待コード '+sc:'作成すると招待コードが発行されます')+'</span>'+(d?'<button class="small red del" data-d="'+i+'">削除</button>':'')+'</div>'}
  $('wslots').innerHTML=h;
  $('wslots').querySelectorAll('.wslot').forEach(el=>el.onclick=()=>{slot=+el.dataset.s;renderSlots();const c=slotCode(slot);if(c)$('cloudcode').value=c});
  // confirm() はアプリ内ブラウザで使えないことがあるので、2回タップで削除
