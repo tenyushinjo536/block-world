@@ -144,6 +144,7 @@ input{font-family:inherit;font-size:16px;padding:9px;border-radius:4px;border:2p
 }
 #invbtn{display:none}
 @media (pointer:coarse){#invbtn{display:flex;align-items:center;justify-content:center}}
+.huechip{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.35);padding:0;cursor:pointer;min-width:0}
 </style>
 </head>
 <body>
@@ -152,6 +153,7 @@ input{font-family:inherit;font-size:16px;padding:9px;border-radius:4px;border:2p
   <h1>⛏ ブロックワールド</h1>
   <div class="sub2">掘って、作って、戦って。友だちと一緒に。</div>
   <div class="row"><input id="name" placeholder="名前" maxlength="12"><input id="hue" type="range" min="0" max="359" value="20" style="padding:0" title="上着の色"></div>
+  <div class="row" style="gap:6px;align-items:center"><span style="font-size:11px;opacity:.85">色:</span><button class="huechip" data-h="0" style="background:hsl(0,65%,52%)" title="赤"></button><button class="huechip" data-h="25" style="background:hsl(25,65%,52%)" title="オレンジ"></button><button class="huechip" data-h="50" style="background:hsl(50,65%,52%)" title="黄"></button><button class="huechip" data-h="120" style="background:hsl(120,65%,52%)" title="緑"></button><button class="huechip" data-h="190" style="background:hsl(190,65%,52%)" title="水色"></button><button class="huechip" data-h="220" style="background:hsl(220,65%,52%)" title="青"></button><button class="huechip" data-h="270" style="background:hsl(270,65%,52%)" title="紫"></button><button class="huechip" data-h="320" style="background:hsl(320,65%,52%)" title="ピンク"></button></div>
   <div class="lbl">ワールドを選ぶ</div>
   <div class="slots" id="wslots"></div>
   <div class="row"><button id="solo">ひとりで遊ぶ</button><button id="host">部屋を作る</button></div>
@@ -2628,7 +2630,7 @@ let mapOpen=false;
 function toggleMap(f){mapOpen=f!=null?f:!mapOpen;const b=$('bigmap');b.classList.toggle('hide',!mapOpen);if(!mapOpen)return;
  b.width=innerWidth;b.height=innerHeight;const c=b.getContext('2d');c.imageSmoothingEnabled=false;const s=Math.min(innerWidth/W,innerHeight/H);const ox=(innerWidth-W*s)/2,oy=(innerHeight-H*s)/2;
  c.drawImage(mapC,ox,oy,W*s,H*s);const dot=(x,y,col,r,label)=>{c.fillStyle=col;c.fillRect(ox+x/TS*s-r/2,oy+y/TS*s-r/2,r,r);if(label){c.font='12px sans-serif';c.fillStyle='#fff';c.fillText(label,ox+x/TS*s+5,oy+y/TS*s-4)}};
- for(const n of npcs)dot(n.x,n.y,'#7f7',5,NPCS[n.kind].name);for(const id in players)dot(players[id].x,players[id].y,'#fff',7,players[id].name);dot(me.x,me.y,'#ff0',8,me.name);
+ for(const n of npcs)dot(n.x,n.y,'#7f7',5,NPCS[n.kind].name);for(const id in players)dot(players[id].x,players[id].y,players[id].color||'#fff',7,players[id].name);dot(me.x,me.y,'#ff0',8,me.name);
  c.font='13px sans-serif';c.fillStyle='#ccc';c.fillText('タップ／M で閉じる',10,innerHeight-12)}
 
 // =====================================================================
@@ -2735,7 +2737,7 @@ function drawHuman(x,y,f,col,hair,armor,skin,label){
  if(label){ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(label,x+10,y-5);ctx.fillStyle='#fff';ctx.fillText(label,x+10,y-5)}
 }
 const PFONT='"DotGothic16","PixelMplus12",monospace';
-function label(t,x,y){if(!t)return;ctx.font='9px '+PFONT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=OUT;ctx.strokeText(t,x,y);ctx.fillStyle='#F4F4F4';ctx.fillText(t,x,y)}
+function label(t,x,y,col){if(!t)return;ctx.font='9px '+PFONT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=OUT;ctx.strokeText(t,x,y);ctx.fillStyle=col||'#F4F4F4';ctx.fillText(t,x,y)}
 // 歩き・空中の状態（位置の変化から求める）
 function animOf(o,x,y){
  x=x==null?o.x:x;y=y==null?o.y:y;
@@ -2917,7 +2919,7 @@ function render(){
  for(const id in players){const q=players[id];if(q.pal&&EN[q.pal[0]]){const d=EN[q.pal[0]];q._pal=q._pal||{};const o=q._pal;o.type=q.pal[0];o.ai=d.ai;o.w=d.w;o.h=d.h;o.x=o.x==null?q.pal[1]:o.x+(q.pal[1]-o.x)*.35;o.y=o.y==null?q.pal[2]:o.y+(q.pal[2]-o.y)*.35;o.dir=q.pal[3];o.flashT=0;o.isPal=1;o.hp=o.maxhp=1;drawEnemy(o);label('Lv'+q.pal[4],o.x+o.w/2,o.y-5)}}
  // ほかのプレイヤー
  for(const id in players){const p=players[id];if(p.x==null)continue;p.rx=p.rx==null?p.x:p.rx+(p.x-p.rx)*.35;p.ry=p.ry==null?p.y:p.ry+(p.y-p.ry)*.35;
-  const a=animOf(p,p.rx,p.ry);drawHero({x:p.rx,y:p.ry,f:p.f,fr:p.fr,hue:hueOf(p.color),walk:a.walk,wd:p._wd,air:a.air,act:p.atk?null:IT[p.it]&&(IT[p.it].pick||IT[p.it].hammer)?'dig':null,cstep:p.cs,swing:p.sw>=0&&(p.atk||IT[p.it]&&(IT[p.it].pick||IT[p.it].hammer))?p.sw/100:null});if(!p.atk)drawHeld(p.rx,p.ry,p.f,p.it,p.sw);label(p.name,p.rx+10,p.ry-6);
+  const a=animOf(p,p.rx,p.ry);drawHero({x:p.rx,y:p.ry,f:p.f,fr:p.fr,hue:hueOf(p.color),walk:a.walk,wd:p._wd,air:a.air,act:p.atk?null:IT[p.it]&&(IT[p.it].pick||IT[p.it].hammer)?'dig':null,cstep:p.cs,swing:p.sw>=0&&(p.atk||IT[p.it]&&(IT[p.it].pick||IT[p.it].hammer))?p.sw/100:null});if(!p.atk)drawHeld(p.rx,p.ry,p.f,p.it,p.sw);label(p.name,p.rx+10,p.ry-6,p.color);
   if(p.hp<p.maxhp){ctx.fillStyle='#400';ctx.fillRect(p.rx,p.ry+PH+3,PW,3);ctx.fillStyle='#e33';ctx.fillRect(p.rx,p.ry+PH+3,PW*p.hp/p.maxhp,3)}}
  // 自分
  if(me.dead){drawHero({x:me.x,y:me.y,f:me.f,dead:1,hue:hueOf(me.color)});me._fr=HERO.down[3]}
@@ -3567,6 +3569,7 @@ function backToTitle(){
 }
 // ---------- メニュー ----------
 $('name').value=LS.get('tc_name')||'';$('hue').value=LS.get('tc_hue')||20;
+document.querySelectorAll('.huechip').forEach(b=>b.onclick=()=>{$('hue').value=b.dataset.h});
 const qs=new URLSearchParams(location.search);if(qs.get('room'))$('code').value=qs.get('room');
 renderSlots();
 $('solo').onclick=()=>{mode='solo';startGame()};
