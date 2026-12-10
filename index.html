@@ -2119,7 +2119,11 @@ function enemyAI(e){
   const ox=e.x,oy=e.y;e.x+=e.vx;if(eHit(e.x,e.y,e.w,e.h)){e.x=ox;e.vx*=-1}e.y+=e.vy;if(eHit(e.x,e.y,e.w,e.h)){e.y=oy;e.vy*=-1}
   e.dir=Math.sign(e.vx)||1;break}
  case'ghost':{
-  const sp=def.spd;const m=Math.hypot(dx,dy)||1;e.vx+=(dx/m*sp-e.vx)*.03;e.vy+=(dy/m*sp-e.vy)*.03;e.x+=e.vx;e.y+=e.vy;e.dir=Math.sign(dx)||1;break}
+  const sp=def.spd;const m=Math.hypot(dx,dy)||1;e.vx+=(dx/m*sp-e.vx)*.03;e.vy+=(dy/m*sp-e.vy)*.03;
+  const ox=e.x,oy=e.y;e.x+=e.vx;e.y+=e.vy;
+  const ht=houseTiles(),ctx2=Math.floor((e.x+e.w/2)/TS),cty2=Math.floor((e.y+e.h/2)/TS);
+  if(ht.has(cty2*W+ctx2)){e.x=ox;e.y=oy;e.vx*=-.3;e.vy*=-.3} // 家判定の部屋には入れない
+  e.dir=Math.sign(dx)||1;break}
  case'caster':{
   e.vx=0;eMove(e,true);e.dir=ad;
   if(e.t%200===0&&N.d<TS*40){ // テレポート
@@ -2389,6 +2393,18 @@ function npcTick(){
 function boxHitN(px,py,w,h){const x0=Math.floor(px/TS),x1=Math.floor((px+w-.01)/TS),y0=Math.floor(py/TS),y1=Math.floor((py+h-.01)/TS);
  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)if(SOLIDT[get(tx,ty)])return true;return false}
 function makeNPC(kind,x,y){const n={id:nextId++,kind,x,y,w:18,h:40,vx:0,vy:0,dir:1,home:null,t:0};npcs.push(n);return n}
+let _houseTiles=null,_houseTick=-999;
+function houseTiles(){
+ if(tick-_houseTick<60&&_houseTiles)return _houseTiles;
+ _houseTick=tick;const set=new Set();
+ for(const r of findRooms()){
+  const st=[[r.x,r.y]],seen=new Set();
+  while(st.length){const [x,y]=st.pop(),k=y*W+x;if(seen.has(k))continue;
+   const t=get(x,y);if(t===T.DOOR||t===T.PLATFORM||SOLIDT[t])continue;
+   seen.add(k);set.add(k);st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
+ }
+ _houseTiles=set;return set;
+}
 function findRooms(){
  const out=[],seenKeys=new Set();
  const pl=[me,...Object.values(players)].filter(p=>p.x!=null);
