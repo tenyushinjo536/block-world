@@ -2369,15 +2369,19 @@ function npcTick(){
   n.t=(n.t||0)+1;
   if(n.atkT>0)n.atkT--;
   if(isHost()&&n.t%50===0){const e=nearestEnemy(n.x+n.w/2,n.y+n.h/2,TS*9);
-   if(e){n.atkT=18;n.dir=Math.sign(e.x-n.x)||1;damageEnemy(e,NPC_ATK[n.kind]||10,n.dir,2,myId);puff(e.x+e.w/2,e.y+e.h/2,NPCS[n.kind].col,6)}}
-  if(n.party===myId&&me&&me.x!=null){const dx=me.x-n.x;if(Math.abs(dx)>TS*2.5){n.dir=Math.sign(dx);n.x+=Math.sign(dx)*2.2;if(Math.abs(me.y-n.y)>TS*4){n.x=me.x+TS*2;n.y=me.y}}}
-  if(n.kind==='angel'){   // 天使はときどき家の近くを飛びまわる
+   if(e){n.atkT=18;n.dir=Math.sign(e.x-n.x)||1;damageEnemy(e,NPC_ATK[n.kind]||10,n.dir,2,myId);n.xp=(n.xp||0)+1;if(n.xp>=(n.lv||1)*10&&(n.lv||1)<50){n.xp=0;n.lv=(n.lv||1)+1;announce(NPCS[n.kind].name+'のレベルが '+n.lv+' に上がった！')}puff(e.x+e.w/2,e.y+e.h/2,NPCS[n.kind].col,6)}}
+  if(n.party){const ow=(n.party==='me'||n.party==='host')?me:players[n.party];
+   if(!ow||ow.x==null){if(mode==='host'&&n.party!=='host')n.party=null}
+   else{const dx=ow.x-n.x,dy=ow.y-n.y;
+    if(Math.abs(dx)>TS*14||Math.abs(dy)>TS*8){n.x=ow.x+TS*2;n.y=ow.y;n.vx=0;n.vy=0}
+    else if(Math.abs(dx)>TS*2.5){n.dir=Math.sign(dx);const nx=n.x+Math.sign(dx)*2.2;if(!boxHitN(nx,n.y,n.w,n.h))n.x=nx;else if(!boxHitN(nx,n.y-TS,n.w,n.h)){n.x=nx;n.y-=TS}}}}
+  if(n.kind==='angel'&&!n.party){   // 天使はときどき家の近くを飛びまわる（パーティー中はついてくる）
    if(!(n.flyT>0)&&n.t%240===0&&Math.random()<.45){n.flyT=90+(Math.random()*120|0);const hx=n.home!=null?(n.home%W)*TS:n.x;n.fdir=Math.abs(n.x-hx)>TS*8?Math.sign(hx-n.x):(Math.random()<.5?-1:1)}
    if(n.flyT>0){n.flyT--;n.vx=n.fdir*1.1;n.vy=Math.sin(n.t*.07)*.5-.08;const ox=n.x;n.x+=n.vx;if(boxHitN(n.x,n.y,n.w,n.h)){n.x=ox;n.fdir*=-1}const oy=n.y;n.y+=n.vy;if(boxHitN(n.x,n.y,n.w,n.h))n.y=oy;n.dir=n.fdir;continue}}
   const atHome=n.home;
   if(n.talk>0){n.talk--;n.vx=0}
   else if(n.t%120===0){n.vx=Math.random()<.4?0:(Math.random()<.5?-1:1)*.8}
-  if(atHome!=null&&atHome!==false){const hx=(n.home%W)*TS;if(!flags.day){n.vx=Math.sign(hx-n.x)*.8;if(Math.abs(hx-n.x)<8)n.vx=0}else if(Math.abs(n.x-hx)>TS*6)n.vx=Math.sign(hx-n.x)*.8}
+  if(!n.party&&atHome!=null&&atHome!==false){const hx=(n.home%W)*TS;if(!flags.day){n.vx=Math.sign(hx-n.x)*.8;if(Math.abs(hx-n.x)<8)n.vx=0}else if(Math.abs(n.x-hx)>TS*6)n.vx=Math.sign(hx-n.x)*.8}
   n.vy=Math.min((n.vy||0)+.4,10);
   const ox=n.x;n.x+=n.vx;if(boxHitN(n.x,n.y,n.w,n.h))n.x=ox;
   const oy=n.y;n.y+=n.vy;if(boxHitN(n.x,n.y,n.w,n.h)){n.y=oy;n.vy=0}
@@ -2391,7 +2395,7 @@ function npcTick(){
  const used=new Set(npcs.filter(n=>n.home).map(n=>n.home));
  // 宿無しNPCを家へ
  const roomOk=(k,r)=>true;   // どのNPCもどの家にも住める
- for(const n of npcs)if(!n.home||!rooms.some(r=>r.key===n.home)){const r=rooms.find(r=>!used.has(r.key)&&roomOk(n.kind,r));if(r){n.home=r.key;used.add(r.key);n.x=r.x*TS;n.y=r.y*TS-n.h;announceAll(NPCS[n.kind].name+'が家に住みついた')}else n.home=null}
+ for(const n of npcs)if(!n.party&&(!n.home||!rooms.some(r=>r.key===n.home))){const r=rooms.find(r=>!used.has(r.key)&&roomOk(n.kind,r));if(r){n.home=r.key;used.add(r.key);n.x=r.x*TS;n.y=r.y*TS-n.h;announceAll(NPCS[n.kind].name+'が家に住みついた')}else n.home=null}
  // 新しいNPC
  const pl=[me,...Object.values(players)];const agg={money:Math.max(...pl.map(p=>p.money||0)),maxhp:Math.max(...pl.map(p=>p.maxhp||100))};
  for(const k of NPC_ORDER){
@@ -2559,7 +2563,7 @@ function spawnPal(){
  const d=EN[p.type],st=palStats(p);
  pal={type:p.type,x:me.x,y:me.y-10,w:d.w,h:d.h,vx:0,vy:0,hp:st.maxhp,maxhp:st.maxhp,dir:me.f,ai:d.ai,t:0,flashT:0,iframes:0,down:0,hitCD:new Map(),shootCD:0,ref:p};
 }
-function setActivePal(i){me.palActive=i;spawnPal();recalc();uiDirty=true}
+function setActivePal(i){if(i>=0&&!pal&&1+npcs.filter(x=>x.party===myId).length>=4){toast('パーティーがいっぱいだよ（自分含めて4人まで）');return}me.palActive=i;spawnPal();recalc();uiDirty=true}
 function palAddXP(p,n,active){
  p.xp+=n;let up=false;
  while(p.xp>=p.lv*6&&p.lv<50){p.xp-=p.lv*6;p.lv++;up=true}
@@ -2701,11 +2705,11 @@ function tameLuckHTML(){
 }
 function palListHTML(){
  if(!me.pals.length)return'<div class="lbl">仲間：まだいません（倒した敵がまれに仲間になりたがります）</div>'+tameLuckHTML()+'<button class="small" data-bopen="1">📖 モンスター図鑑</button>';
- return'<div class="lbl">仲間（'+me.pals.length+'/'+PAL_MAX+'）</div>'+tameLuckHTML()+me.pals.map((p,i)=>{const st=palStats(p);const act=i===me.palActive;
-  return'<div class="rec" style="cursor:default"><div style="flex:1">'+(act?'★ ':'')+esc(palName(p))+' Lv'+p.lv+'<small>攻撃'+st.atk+'・HP'+st.maxhp+'<br>特技：'+palTraitText(p.type)+'</small></div>'+
+ return'<div class="lbl">仲間一覧（パーティーは自分含めて4人まで・ペットとNPC共通）</div>'+tameLuckHTML()+me.pals.map((p,i)=>{const st=palStats(p);const act=i===me.palActive;
+  return'<div class="rec" style="cursor:default"><div style="flex:1">'+(act?'【パーティー】':'【控え】')+esc(palName(p))+' Lv'+p.lv+'<small>攻撃'+st.atk+'・HP'+st.maxhp+'<br>特技：'+palTraitText(p.type)+'</small></div>'+
   '<button class="small sub" data-pn="'+i+'">名前</button>'+
   '<button class="small sub" data-pf="'+i+'">えさ</button>'+
-  (act?'<button class="small sub" data-pa="-1">休ませる</button>':'<button class="small" data-pa="'+i+'">連れていく</button>')+
+  (act?'<button class="small sub" data-pa="-1">控えにする</button>':'<button class="small" data-pa="'+i+'">パーティーに入れる</button>')+
   '<button class="small red" data-pr="'+i+'">逃がす</button></div>'}).join('')+'<button class="small" data-bopen="1">📖 モンスター図鑑</button>';
 }
 function bindPalList(root){
@@ -2798,10 +2802,10 @@ async function startCloud(){
   c.on('open',()=>{
    if(conns.length>=7){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
    conns.push(c);
-   c.send({t:'init',w:worldSave(),id:c.peer,npcs:npcs.map(n=>({id:n.id,kind:n.kind,x:n.x,y:n.y,home:n.home}))});
+   c.send({t:'init',w:worldSave(),id:c.peer,npcs:npcs.map(n=>({id:n.id,kind:n.kind,x:n.x,y:n.y,home:n.home,party:n.party||null}))});
   });
   c.on('data',m=>handleHostMsg(m,c));
-  c.on('close',()=>{conns=conns.filter(x=>x!==c);const p=players[c.peer];delete players[c.peer];for(const [k,v] of chestLocks)if(v===c.peer)chestLocks.delete(k);bcast({t:'leave',id:c.peer});if(p)announceAll(p.name+' が退出しました')});
+  c.on('close',()=>{conns=conns.filter(x=>x!==c);const p=players[c.peer];delete players[c.peer];for(const n of npcs)if(n.party===c.peer)n.party=null;for(const [k,v] of chestLocks)if(v===c.peer)chestLocks.delete(k);bcast({t:'leave',id:c.peer});if(p)announceAll(p.name+' が退出しました')});
  });
 }
 addEventListener('beforeunload',()=>cloudPut(true));
@@ -2821,10 +2825,10 @@ function startHost(){
   c.on('open',()=>{
    if(conns.length>=7){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
    conns.push(c);
-   c.send({t:'init',w:worldSave(),id:c.peer,npcs:npcs.map(n=>({id:n.id,kind:n.kind,x:n.x,y:n.y,home:n.home}))});
+   c.send({t:'init',w:worldSave(),id:c.peer,npcs:npcs.map(n=>({id:n.id,kind:n.kind,x:n.x,y:n.y,home:n.home,party:n.party||null}))});
   });
   c.on('data',m=>handleHostMsg(m,c));
-  c.on('close',()=>{conns=conns.filter(x=>x!==c);const p=players[c.peer];delete players[c.peer];for(const [k,v] of chestLocks)if(v===c.peer)chestLocks.delete(k);bcast({t:'leave',id:c.peer});if(p)announceAll(p.name+' が退出しました')});
+  c.on('close',()=>{conns=conns.filter(x=>x!==c);const p=players[c.peer];delete players[c.peer];for(const n of npcs)if(n.party===c.peer)n.party=null;for(const [k,v] of chestLocks)if(v===c.peer)chestLocks.delete(k);bcast({t:'leave',id:c.peer});if(p)announceAll(p.name+' が退出しました')});
  });
 }
 function handleHostMsg(m,c){
@@ -2843,6 +2847,13 @@ function handleHostMsg(m,c){
   case'co':{const l=chestLocks.get(m.k);if(l&&l!==from){c.send({t:'msg',text:'ほかの人が使っています'});break}if(!chests.has(m.k))chests.set(m.k,new Array(40).fill(null));chestLocks.set(m.k,from);c.send({t:'cd',k:m.k,items:chests.get(m.k)});break}
   case'cs':if(chestLocks.get(m.k)===from){chests.set(m.k,m.items);bcast({t:'cu',k:m.k,items:m.items},c)}break;
   case'cc':if(chestLocks.get(m.k)===from)chestLocks.delete(m.k);break;
+  case'party':{const n=npcs.find(x=>x.id===m.id);if(!n)break;
+   if(m.on){if(n.party&&n.party!==from){if(c)c.send({t:'msg',text:'今は他の人と一緒なんだ。'});break}
+    const palN=from===myId?(pal?1:0):(players[from]&&players[from].pal?1:0);
+    if(1+npcs.filter(x=>x.party===from).length+palN>=4){if(c)c.send({t:'msg',text:'パーティーがいっぱいだよ（自分含めて4人まで）。'});break}
+    n.party=from}
+   else if(n.party===from)n.party=null;
+   break}
  }
 }
 let snapT=0;
@@ -2851,7 +2862,7 @@ function hostSnapshot(){
  if(++snapT<3)return;snapT=0;                                        // 20Hz
  const e=enemies.map(x=>{const a=[x.id,x.type,Math.round(x.x),Math.round(x.y),x.hp,x.maxhp,x.dir,x.flashT,Math.round(x.w),Math.round(x.h),+(x.ang||0).toFixed(2),+(x.rot||0).toFixed(2),x.p2?1:0,x.role||0,Math.round(x.eyeY||0)];
   if(x.segs)a.push(x.segs.map(s=>[Math.round(s.x),Math.round(s.y)]));return a});
- const n=npcs.map(x=>[x.id,x.kind,Math.round(x.x),Math.round(x.y),x.dir,x.home||0]);
+ const n=npcs.map(x=>[x.id,x.kind,Math.round(x.x),Math.round(x.y),x.dir,x.home||0,x.party||0]);
  bcast({t:'s',e,n});
 }
 // ---- 参加 ----
@@ -2902,7 +2913,7 @@ function applySnapshot(m){
  }
  enemies=enemies.filter(e=>seen.has(e.id));
  const ns=new Set();
- for(const [id,kind,x,y,dir,home] of m.n){if(!NPCS[kind])continue;ns.add(id);let n=npcs.find(q=>q.id===id);if(!n){n={id,kind,x,y,w:18,h:40,dir};npcs.push(n)}n.tx=x;n.ty=y;n.dir=dir;n.home=home}
+ for(const [id,kind,x,y,dir,home,party] of m.n){if(!NPCS[kind])continue;ns.add(id);let n=npcs.find(q=>q.id===id);if(!n){n={id,kind,x,y,w:18,h:40,dir};npcs.push(n)}n.tx=x;n.ty=y;n.dir=dir;n.home=home;n.party=party||null}
  npcs=npcs.filter(n=>ns.has(n.id));
 }
 function clientInterp(){
@@ -3083,12 +3094,12 @@ function openNPC(n){
  npcOpen=n;const d=NPCS[n.kind];
  $('npcname').textContent=d.name;$('npctext').textContent=d.lines[Math.random()*d.lines.length|0];
  const b=[];
- if(n.party===myId)b.push(['パーティーを抜ける',()=>{n.party=null;$('npctext').textContent='またいつでも声をかけてね。'}]);
+ if(n.party===myId)b.push(['パーティーを抜ける',()=>{n.party=null;if(mode==='join')sendNet({t:'party',id:n.id,on:0});$('npctext').textContent='またいつでも声をかけてね。'}]);
  else if(n.party)b.push(['パーティー中（他の人）',()=>{$('npctext').textContent='今は他の人と一緒なんだ。'}]);
  else b.push(['パーティーに誘う',()=>{
-   const cnt=1+npcs.filter(x=>x.party===myId).length+(pal&&!pal.down?1:0);
+   const cnt=1+npcs.filter(x=>x.party===myId).length+(pal?1:0);
    if(cnt>=4){$('npctext').textContent='パーティーがいっぱいだよ（自分含めて4人まで）。';return}
-   n.party=myId;$('npctext').textContent='いいよ、一緒に行こう！'}]);
+   n.party=myId;if(mode==='join')sendNet({t:'party',id:n.id,on:1});$('npctext').textContent='いいよ、一緒に行こう！'}]);
  if(d.shop)b.push(['ショップ',()=>openShop(n)]);
  if(d.nurse){const cost=(me.maxhp-me.hp)*20;b.push([me.hp<me.maxhp?'治療（'+moneyStr(cost)+'）':'治療',()=>{if(me.hp>=me.maxhp){$('npctext').textContent='元気そうね。';return}if(me.money<cost){$('npctext').textContent='お金が足りないわ。';return}me.money-=cost;me.hp=me.maxhp;me.fire=0;sfx('drink');$('npctext').textContent='はい、元通り。'}])}
  // 依頼 [A]
@@ -3196,10 +3207,10 @@ function goCloudFromSolo(){
   c.on('open',()=>{
    if(conns.length>=7){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
    conns.push(c);
-   c.send({t:'init',w:worldSave(),id:c.peer,npcs:npcs.map(n=>({id:n.id,kind:n.kind,x:n.x,y:n.y,home:n.home}))});
+   c.send({t:'init',w:worldSave(),id:c.peer,npcs:npcs.map(n=>({id:n.id,kind:n.kind,x:n.x,y:n.y,home:n.home,party:n.party||null}))});
   });
   c.on('data',m=>handleHostMsg(m,c));
-  c.on('close',()=>{conns=conns.filter(x=>x!==c);const pp=players[c.peer];delete players[c.peer];for(const [k,v] of chestLocks)if(v===c.peer)chestLocks.delete(k);bcast({t:'leave',id:c.peer});if(pp)announceAll(pp.name+' が退出しました')});
+  c.on('close',()=>{conns=conns.filter(x=>x!==c);const pp=players[c.peer];delete players[c.peer];for(const n of npcs)if(n.party===c.peer)n.party=null;for(const [k,v] of chestLocks)if(v===c.peer)chestLocks.delete(k);bcast({t:'leave',id:c.peer});if(pp)announceAll(pp.name+' が退出しました')});
  });
 }
 function share(){
@@ -3594,7 +3605,7 @@ function render(){
     if(window._npcatk.complete&&window._npcatk.naturalWidth){const idx2=NPC_ORDER_ATK.indexOf(n.kind);ctx.save();if((n.dir||1)<0){ctx.translate(n.x+n.w/2,0);ctx.scale(-1,1);ctx.translate(-(n.x+n.w/2),0)}ctx.drawImage(window._npcatk,idx2*64,0,64,64,n.x-14,n.y+n.h-36,44,36);ctx.restore()}
     else if(!monNPC(n))drawChibi({x:n.x-1,y:n.y-2,f:n.dir||1,shirt:d.col,hair:d.hair||'#6B3A2E',walk:a.walk,air:a.air})}
    else if(!monNPC(n))drawChibi({x:n.x-1,y:n.y-2,f:n.dir||1,shirt:d.col,hair:d.hair||'#6B3A2E',walk:a.walk,air:a.air});
-   if(Math.abs(n.x-me.x)<TS*10)label(d.name,n.x+9,n.y-6)}
+   if(Math.abs(n.x-me.x)<TS*10)label(d.name+' Lv'+(n.lv||1),n.x+9,n.y-6)}
  // ドロップ
  for(const d of drops){const it=IT[d.id];const bob=Math.sin((tick+d.x)*.08)*1.5;
   if(d.star){ctx.fillStyle='#ffe066';ctx.beginPath();ctx.arc(d.x+5,d.y+5+bob,4,0,7);ctx.fill();if(d.vy>3){ctx.strokeStyle='rgba(255,230,120,.6)';ctx.beginPath();ctx.moveTo(d.x+5,d.y+5);ctx.lineTo(d.x+5-d.vx*6,d.y+5-d.vy*6);ctx.stroke()}continue}
