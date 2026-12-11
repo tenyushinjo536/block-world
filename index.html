@@ -450,7 +450,7 @@ deft(T.EBON,{n:'穢れ石',c:'#5b4a6e',s:true,h:65,d:'ebon'});   // [T] 65
 deft(T.CGRASS,{n:'穢れた草',c:'#7b5ea7',s:true,m:2,d:'dirt'});
 deft(T.DBRICK,{n:'ダンジョンレンガ',c:'#3d5a8a',s:true,h:65,d:'dbrick'}); // [T]
 deft(T.ASH,{n:'灰',c:'#4a4447',s:true,m:2,d:'ash'});
-deft(T.CLOUD,{n:'雲',c:'#f4f8ff',s:true,m:2,d:'cloud'});
+deft(T.CLOUD,{n:'雲',c:'#f4f8ff',s:false,m:2,d:'cloud'});
 deft(T.SUNPLATE,{n:'天空レンガ',c:'#e2c26a',s:true,d:'sunplate'});
 deft(T.OBRICK,{n:'黒曜石レンガ',c:'#3a2a4a',s:true,h:65,d:'obrick'});
 deft(T.SNOWBRICK,{n:'雪レンガ',c:'#cfe2ee',s:true,d:'snowbrick'});
@@ -1261,7 +1261,7 @@ function craft(r,times){
 function solidForPlayer(tx,ty,prevBottom,dropping){
  const t=get(tx,ty);
  if(SOLIDT[t])return true;
- if(t===T.PLATFORM&&prevBottom!=null&&!dropping)return prevBottom<=ty*TS+0.01;
+ if((t===T.PLATFORM||t===T.CLOUD)&&prevBottom!=null&&!dropping)return prevBottom<=ty*TS+0.01;
  return false;
 }
 function boxHit(px,py,w,h,prevBottom,dropping){
