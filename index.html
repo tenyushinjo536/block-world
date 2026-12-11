@@ -472,7 +472,7 @@ deft(T.CHAIR,{n:'椅子',c:'#a0703a',m:3,d:'chair',furn:true});
 deft(T.DOOR,{n:'ドア',c:'#8a5a2a',m:3,d:'door',furn:true});
 deft(T.GDOOR,{n:'守りの扉',c:'#5a7ac8',m:3,d:'gdoor',furn:true}); deft(T.PLATFORM,{n:'足場',c:'#b08850',m:3,d:'platform'});
 deft(T.BED,{n:'ベッド',c:'#c04040',m:3,d:'bed',furn:true});
-deft(T.SAVEPOINT,{n:'セーブポイント',c:'#ffd75e',m:3,d:'savepoint',furn:true,light:.9});
+deft(T.SAVEPOINT,{n:'モンスター配置ブロック',c:'#ffd75e',m:3,d:'savepoint',furn:true,light:.9});
 deft(T.LIFECRYSTAL,{n:'ライフクリスタル',c:'#ff4f7a',m:1.2,d:'lifecrystal',light:.5});
 deft(T.POT,{n:'壺',c:'#9a6a4a',m:10});
 deft(T.ALTAR,{n:'悪魔の祭壇',c:'#5a2a6a',h:9999,light:.3,furn:true});
@@ -565,7 +565,7 @@ di('table',{name:'テーブル',tile:T.TABLE,col:'#a0703a',v:30});
 di('chair',{name:'椅子',tile:T.CHAIR,icon:'🪑',v:20});
 di('door',{name:'ドア',tile:T.DOOR,icon:'🚪',v:50}); di('gdoor',{name:'守りの扉',tile:T.GDOOR,icon:'🛡',v:300,desc:'敵だけが通れない扉（レイス系も止まる）'});
 di('bed',{name:'ベッド',tile:T.BED,icon:'🛏',v:200,desc:'右クリック/タップで復活地点に設定'});
-di('savepoint',{name:'セーブポイント',tile:T.SAVEPOINT,icon:'💾',v:500,desc:'調べると復活地点にして、その場でセーブ＆少し回復'});
+di('savepoint',{name:'モンスター配置ブロック',tile:T.SAVEPOINT,icon:'💾',v:500,desc:'調べると復活地点にして、その場でセーブ＆少し回復'});
 di('crystalball',{name:'クリスタルボール',tile:T.CRYSTALBALL,icon:'🔮',v:10000,desc:'使うと魔力が高まる（ハードモード用の作業台）'});
 // 壁
 di('dirtwall',{name:'土の壁',wall:WL.DIRT,col:'#3a2a1c'});
@@ -1887,8 +1887,8 @@ function interactAt(wx,wy){
  if(!inReach(tx,ty,1))return false;
  const t=get(tx,ty);
  if(CHESTS.has(t)){openChest(idx(tx,ty));return true}
- if(t===T.BED){me.spawn[seed]=[tx,ty];announce('復活地点を設定しました');sfx('place');return true}
- if(t===T.SAVEPOINT){me.spawn[seed]=[tx,ty];me.hp=Math.min(me.maxhp,me.hp+50);saveAll();announce('セーブしました（復活地点もここに設定・HP+50）');sfx('levelup');return true}
+ if(t===T.BED){me.spawn[seed]=[tx,ty];me.hp=Math.min(me.maxhp,me.hp+50);saveAll();announce('復活地点を設定しました（HP+50・セーブ）');sfx('levelup');return true}
+ if(t===T.SAVEPOINT){announce('モンスター配置ブロック：この周りに敵が湧きます');sfx('place');return true}
  if(t===T.CHAIR||t===T.TABLE){const r=checkRoom(tx,ty);announce(r.ok?'この部屋は家として使えます！（'+nextNPCHint()+'）':'家として使えません：'+r.why);return true}
  return false;
 }
@@ -2008,6 +2008,17 @@ function pickEnemy(zone,tx){
  }
 }
 function spawnTick(){
+ // モンスター配置ブロック: 置いた場所の周りに敵が湧く
+ if(Math.random()<1/240){
+  const bx=Math.floor(me.x/TS),by=Math.floor(me.y/TS);
+  outer: for(let y=Math.max(1,by-30);y<Math.min(H-1,by+30);y++)for(let x=Math.max(1,bx-40);x<Math.min(W-1,bx+40);x++){
+   if(get(x,y)===T.SAVEPOINT){
+    const type=pickEnemy(zoneAt(x,y),x);
+    if(type&&enemies.length<40)makeEnemy(type,(x+(Math.random()<.5?-6:6))*TS,(y-2)*TS);
+    break outer;
+   }
+  }
+ }
  // ボスの自然湧き: 夜の地表でまれに巨大な目・大ミミズ・キングスライム、空で天空の竜、地獄で地獄の壁
  if(!enemies.some(e=>e.boss)&&Math.random()<1/9000){
   const tx=Math.floor((me.x+10)/TS),ty=Math.floor((me.y+20)/TS),zone=zoneAt(tx,ty);
