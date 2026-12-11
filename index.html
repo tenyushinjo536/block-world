@@ -116,7 +116,7 @@ input{font-family:inherit;font-size:16px;padding:9px;border-radius:4px;border:2p
 #lzone{left:0;bottom:0;width:34vw;height:42vh}
 #lstick{position:absolute;left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));opacity:.35}
 #lzone.on #lstick{opacity:1}
-#rstick{right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));opacity:.6}
+#rstick{display:none;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));opacity:.6}
 .tbtn{width:64px;height:64px;border-radius:50%;background:rgba(62,51,82,.75);border:2px solid var(--gold2);box-shadow:0 0 0 1px var(--ink);display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;font-size:24px}
  /* 右手のボタン（攻撃を中心に弧状）[推測] 主ボタン64px以上・他44px以上 */
 #tatk{right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:84px;height:84px}
@@ -1185,7 +1185,7 @@ function checkRoom(sx,sy){
  if(!hasD)return{ok:false,why:'ドアか足場が必要です'};
  if(!hasT||!hasC)return{ok:false,why:'テーブルと椅子が必要です'};
  if(!hasL)return{ok:false,why:'明かり（松明など）が必要です'};
- return{ok:true,size:seen.size,key:Math.min(...seen)};
+ return{ok:true,size:seen.size,key:Math.min(...seen),seen};
 }
 
 // ---------------- 保存 ----------------
@@ -2419,9 +2419,10 @@ function boxHitN(px,py,w,h){const x0=Math.floor(px/TS),x1=Math.floor((px+w-.01)/
 function makeNPC(kind,x,y){const n={id:nextId++,kind,x,y,w:18,h:40,vx:0,vy:0,dir:1,home:null,t:0};npcs.push(n);return n}
 let _houseTiles=null,_houseTick=-999;
 function houseTiles(){
- if(tick-_houseTick<60&&_houseTiles)return _houseTiles;
+ if(tick-_houseTick<600&&_houseTiles)return _houseTiles;
  _houseTick=tick;const set=new Set();
  for(const r of findRooms()){
+  if(r.seen){for(const k of r.seen)set.add(k);continue}
   const st=[[r.x,r.y]],seen=new Set();
   while(st.length){const [x,y]=st.pop(),k=y*W+x;if(seen.has(k))continue;
    const t=get(x,y);if(t===T.DOOR||t===T.PLATFORM||SOLIDT[t])continue;
@@ -2430,13 +2431,13 @@ function houseTiles(){
  _houseTiles=set;return set;
 }
 function findRooms(){
- const out=[],seenKeys=new Set();
+ const out=[],seenKeys=new Set(),covered=new Set();
  const pl=[me,...Object.values(players)].filter(p=>p.x!=null);
  for(const p of pl){
   const cx=Math.floor(p.x/TS),cy=Math.floor(p.y/TS);
   for(let y=Math.max(1,cy-60);y<Math.min(H-2,cy+60);y++)for(let x=Math.max(1,cx-100);x<Math.min(W-1,cx+100);x++){
-   if(world[y*W+x]!==T.CHAIR)continue;const r=checkRoom(x,y);
-   if(r.ok&&!seenKeys.has(r.key)){seenKeys.add(r.key);let fy=y;out.push({key:r.key,x,y:fy})}
+   if(world[y*W+x]!==T.CHAIR||covered.has(y*W+x))continue;const r=checkRoom(x,y);
+   if(r.ok&&!seenKeys.has(r.key)){seenKeys.add(r.key);for(const k of r.seen)covered.add(k);let fy=y;out.push({key:r.key,x,y:fy,seen:r.seen})}
   }
  }
  return out;
@@ -2868,7 +2869,7 @@ function hostSnapshot(){
  if(++snapT<3)return;snapT=0;                                        // 20Hz
  const e=enemies.map(x=>{const a=[x.id,x.type,Math.round(x.x),Math.round(x.y),x.hp,x.maxhp,x.dir,x.flashT,Math.round(x.w),Math.round(x.h),+(x.ang||0).toFixed(2),+(x.rot||0).toFixed(2),x.p2?1:0,x.role||0,Math.round(x.eyeY||0)];
   if(x.segs)a.push(x.segs.map(s=>[Math.round(s.x),Math.round(s.y)]));return a});
- const n=npcs.map(x=>[x.id,x.kind,Math.round(x.x),Math.round(x.y),x.dir,x.home||0,x.party||0]);
+ const n=npcs.map(x=>[x.id,x.kind,Math.round(x.x),Math.round(x.y),x.dir,x.home||0,x.party||0,x.lv||1,x.atkT>0?1:0]);
  bcast({t:'s',e,n});
 }
 // ---- 参加 ----
@@ -2919,7 +2920,7 @@ function applySnapshot(m){
  }
  enemies=enemies.filter(e=>seen.has(e.id));
  const ns=new Set();
- for(const [id,kind,x,y,dir,home,party] of m.n){if(!NPCS[kind])continue;ns.add(id);let n=npcs.find(q=>q.id===id);if(!n){n={id,kind,x,y,w:18,h:40,dir};npcs.push(n)}n.tx=x;n.ty=y;n.dir=dir;n.home=home;n.party=party||null}
+ for(const [id,kind,x,y,dir,home,party,lv,atk] of m.n){if(!NPCS[kind])continue;ns.add(id);let n=npcs.find(q=>q.id===id);if(!n){n={id,kind,x,y,w:18,h:40,dir};npcs.push(n)}n.tx=x;n.ty=y;n.dir=dir;n.home=home;n.party=party||null;n.lv=lv||1;n.atkT=atk?6:0}
  npcs=npcs.filter(n=>ns.has(n.id));
 }
 function clientInterp(){
@@ -4255,10 +4256,10 @@ addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(!started||invOpen||shopOpen)return;sel=(sel+(e.deltaY>0?1:9))%10;uiDirty=true},{passive:true});
 let stickFresh=false,wasStick=false;
 function readInput(){
- const s=sticks;const st=s.r.on&&Math.hypot(s.r.x,s.r.y)>.3;
+ const s=sticks;const st=false; // 右フリックは使わない（左スティック×攻撃ボタン）
  const inp={left:keys.KeyA||keys.ArrowLeft||s.l.x<-.3,right:keys.KeyD||keys.ArrowRight||s.l.x>.3,
   jump:keys.Space||keys.KeyW||keys.ArrowUp||tb.jump,down:keys.KeyS||keys.ArrowDown||s.l.y>.6,
-  attack:keys.KeyJ||tb.attack,dig:s.d.on||keys.KeyX,dx:s.d.on?s.d.x:(keys.KeyD?1:keys.KeyA?-1:0),dy:s.d.on?s.d.y:(keys.KeyS?1:keys.KeyW?-1:0),atkUp:keys.ArrowUp||s.l.y<-.6,atkDown:keys.ArrowDown||s.l.y>.6,stick:st,sx:s.r.x,sy:s.r.y,pointer:!isTouch||ptr.down,px:ptr.x/zoom+camX,py:ptr.y/zoom+camY,use:ptr.down&&!ptr.right,tap:isTouch&&ptr.down&&!st,fresh:ptr.fresh||(st&&!wasStick)};
+  attack:keys.KeyJ||tb.attack,dig:s.d.on||keys.KeyX,dx:s.d.on?s.d.x:(keys.KeyD?1:keys.KeyA?-1:0),dy:s.d.on?s.d.y:(keys.KeyS?1:keys.KeyW?-1:0),atkUp:keys.ArrowUp||s.l.y<-.6,atkDown:keys.ArrowDown||s.l.y>.6,stick:st,sx:s.l.x,sy:s.l.y,pointer:!isTouch||ptr.down,px:ptr.x/zoom+camX,py:ptr.y/zoom+camY,use:ptr.down&&!ptr.right,tap:isTouch&&ptr.down&&!st,fresh:ptr.fresh||(st&&!wasStick)};
  wasStick=st;ptr.fresh=false;
  if(paused&&mode==='solo')return{};
  return inp;
@@ -4295,7 +4296,7 @@ function saveAll(){
  if(!started)return;
  LS.set('tc_char',JSON.stringify(charSave()));
  if(mode!=='join'){
-  flags.npcList=npcs.map(n=>({kind:n.kind,home:n.home,x:Math.round(n.x),y:Math.round(n.y)}));
+  flags.npcList=npcs.map(n=>({kind:n.kind,home:n.home,x:Math.round(n.x),y:Math.round(n.y),lv:n.lv||1,xp:n.xp||0,party:(n.party==='me'||n.party==='host')?n.party:null}));
   const w=worldSave();w.edits=flat(edits);w.wedits=flat(wedits);w.ledits=flat(ledits);
   w.meta={day:flags.dayCount,bosses:Object.keys(flags.bosses).length,hm:flags.hm,saved:Date.now()};
   if(!LS.set('tc_w'+slot,JSON.stringify(w)))toast('保存容量が足りません');
@@ -4335,7 +4336,7 @@ function renderSlots(){
 function prepareWorld(){
  const d=readSlot(slot);
  if(d){d.edits=unflat(d.edits);d.wedits=unflat(d.wedits);d.ledits=unflat(d.ledits);d.edits=[...d.edits];d.wedits=[...d.wedits];d.ledits=[...d.ledits];worldLoad(d);
-  npcs=[];for(const n of (d.flags&&d.flags.npcList)||[]){if(!NPCS[n.kind])continue;const q=makeNPC(n.kind,n.x,n.y);q.home=n.home}}
+  npcs=[];for(const n of (d.flags&&d.flags.npcList)||[]){if(!NPCS[n.kind])continue;const q=makeNPC(n.kind,n.x,n.y);q.home=n.home;q.lv=n.lv||1;q.xp=n.xp||0;q.party=n.party||null}}
  else{issueSlotCode(slot);seed=(Math.random()*1e9)|0;edits=new Map();wedits=new Map();ledits=new Map();flags={bosses:{},hm:false,events:{},npcs:{},time:CFG.DAY_TICKS*.12,day:true,dayCount:0};gen();npcs=[]}
 }
 function startGame(){
