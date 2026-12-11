@@ -2361,10 +2361,15 @@ function projTick(){
 function nearestEnemy(x,y,r){let b=null,bd=r;for(const e of enemies){const d=Math.hypot(e.x+e.w/2-x,e.y+e.h/2-y);if(d<bd){bd=d;b=e}}return b}
 // ---------- NPC（ホスト）----------
 let houseScanT=0;
+const NPC_ATK={merchant:8,nurse:10,dryad:18,armsdealer:22,goblin:16,wizard:24,skymage:20,angel:18};
+const NPC_ORDER_ATK=['merchant','nurse','dryad','armsdealer','goblin','wizard','skymage','angel'];
 function npcTick(){
  if(!flags.skyVisited&&me&&me.y!=null&&me.y/TS<LAYER.SKY-15){flags.skyVisited=1;announce('天空にたどり着いた！ 天空の町を探してみよう')}
  for(const n of npcs){
   n.t=(n.t||0)+1;
+  if(n.atkT>0)n.atkT--;
+  if(isHost()&&n.t%50===0){const e=nearestEnemy(n.x+n.w/2,n.y+n.h/2,TS*9);
+   if(e){n.atkT=18;n.dir=Math.sign(e.x-n.x)||1;damageEnemy(e,NPC_ATK[n.kind]||10,n.dir,2,myId);puff(e.x+e.w/2,e.y+e.h/2,NPCS[n.kind].col,6)}}
   if(n.kind==='angel'){   // 天使はときどき家の近くを飛びまわる
    if(!(n.flyT>0)&&n.t%240===0&&Math.random()<.45){n.flyT=90+(Math.random()*120|0);const hx=n.home!=null?(n.home%W)*TS:n.x;n.fdir=Math.abs(n.x-hx)>TS*8?Math.sign(hx-n.x):(Math.random()<.5?-1:1)}
    if(n.flyT>0){n.flyT--;n.vx=n.fdir*1.1;n.vy=Math.sin(n.t*.07)*.5-.08;const ox=n.x;n.x+=n.vx;if(boxHitN(n.x,n.y,n.w,n.h)){n.x=ox;n.fdir*=-1}const oy=n.y;n.y+=n.vy;if(boxHitN(n.x,n.y,n.w,n.h))n.y=oy;n.dir=n.fdir;continue}}
