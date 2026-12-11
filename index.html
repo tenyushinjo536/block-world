@@ -1729,7 +1729,7 @@ function meleeHits(){
    const free=!e.boss||e.breakT>tick;   // ボスはブレイク中だけ浮く
    if(free){
     if(sw.up){e.vy=-(M&&M.lv||9);if(M){e.vx*=.1;e.juggle=M.hs*2}}
-    else if(sw.meteor&&mm===1){e.vy=13;e.juggle=0;hitstop=Math.max(hitstop,10);shake=Math.max(shake||0,8);
+    else if(sw.meteor&&mm===1){e.vy=13;e.juggle=0;hitstop=Math.max(hitstop,10);shake(8);
       for(let i=0;i<26;i++)puff(e.x+e.w/2,e.y+e.h/2,'#ffb347',3);
       popText(e.x+e.w/2,e.y-14,'メテオ！','#ffb347',true);(window._fx=window._fx||[]).push({x:e.x+e.w/2,y:e.y+e.h,t:0})}
     else if(sw.sweep){e.vy=-1;e.slowT=Math.max(e.slowT||0,90);if(sw.mv==='dtilt')e.tripUntil=tick+Math.round(90*(tm||1))}}   // 足払い：転倒中は被ダメージ1.2倍
