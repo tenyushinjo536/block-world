@@ -4224,6 +4224,9 @@ function readInput(){
 let last=0,acc=0;
 function loop(t){
  if(!started)return;
+ try{loopBody(t)}catch(err){console.error(err);requestAnimationFrame(loop)}
+}
+function loopBody(t){
  acc+=Math.min(t-last,100);last=t;
  let n=0;
  while(acc>=1000/60&&n<5){acc-=1000/60;n++;
