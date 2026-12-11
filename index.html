@@ -1301,7 +1301,8 @@ function physTick(inp){
  if(dir){if(boxHit(me.x,me.y+2,PW,PH,null)||water||lava)me.f=dir;me.vx+=dir*(me.vx*dir<0?CFG.RUN_DEC:CFG.RUN_ACC*(maxv>4?1.5:1));if(Math.abs(me.vx)>maxv&&!(me.dashT>0)&&!(me.ultT>0))me.vx=Math.sign(me.vx)*Math.max(maxv,Math.abs(me.vx)-CFG.RUN_DEC)}
  else if(!(me.dashT>0)&&!(me.ultT>0)){if(Math.abs(me.vx)<=CFG.RUN_DEC)me.vx=0;else me.vx-=Math.sign(me.vx)*CFG.RUN_DEC}
  const onGround=boxHit(me.x,me.y+1,PW,PH,me.y+PH,D);
- if(onGround){if(me.helpless)me.useCD=Math.max(me.useCD||0,30);me.helpless=0;me.djumpN=0;me.flyT=stat.fly;me.lastWall=0}
+ if(onGround){if(me.helpless)me.useCD=Math.max(me.useCD||0,30);me.helpless=0;me.djumpN=0;me.flyT=stat.fly;me.lastWall=0;me.coyote=6}else if(me.coyote>0)me.coyote--;
+  if(J&&!me.jHeld)me.jumpBuf=6;else if(me.jumpBuf>0)me.jumpBuf--;
  // 壁ずり：空中で落ちながら壁に向かって倒す [A]
  me.wallDir=0;
  if(!onGround&&!water&&!lava&&dir&&me.vy>0&&!(me.dashT>0)&&!(me.ultT>0)&&boxHit(me.x+dir*2,me.y,PW,PH,null)&&boxHit(me.x+dir*2,me.y+PH-4,PW,4,null)){
