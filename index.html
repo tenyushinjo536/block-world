@@ -815,15 +815,15 @@ const NPCS={
  merchant:{name:'商人',hint:'所持金が10銀以上になるか、2日目になると来る',col:'#7a6a9a',cond:(f,p)=>p.money>=1000||f.dayCount>=1,lines:['いらっしゃい！何でも揃ってるよ。','松明は多めに持っておきな。'],                                   // [T] 50銀
   shop:[['torch',50],['lheal',300],['arrow',5],['bottle',20],['cpick',500],['hammer',100],['mushroom',150],['acorn',20],['bed',2000],['chest',500]]},
  nurse:{name:'看護師',hint:'商人が来たら来る',col:'#e07090',cond:(f,p)=>f.npcs.merchant,lines:['ケガをしたら来なさい。お代はいただくけど。'],nurse:1},                     // [T]
- dryad:{name:'ドリアド',hint:'ボスを1体倒すか、4日目になると来る',col:'#5ab05a',cond:f=>bossN(f)>=1||f.dayCount>=3,lines:['この世界の自然を守っているの。','穢れた地には気をつけて。'],      // [T]
+ dryad:{name:'ドリアド',hint:'ボスを1体倒すか、4日目になると来る',col:'#5ab05a',cond:f=>bossN(f)>=1,lines:['この世界の自然を守っているの。','穢れた地には気をつけて。'],      // [T]
   shop:[['acorn',10],['pumpkin',100],['regenpot',1000],['swift',1000],['ironskin',1000],['spelunker',1500],['manaflower',30000]]},
- armsdealer:{name:'武器商人',hint:'ボスを1体倒すか、6日目になると来る',col:'#5a5a5a',cond:f=>bossN(f)>=1||f.dayCount>=5,lines:['いい銃があるぜ。弾も忘れるなよ。'],
+ armsdealer:{name:'武器商人',hint:'ボスを1体倒すか、6日目になると来る',col:'#5a5a5a',cond:f=>bossN(f)>=1,lines:['いい銃があるぜ。弾も忘れるなよ。'],
   shop:[['bullet',7],['flintlock',5000],['musket',10000],['minishark',35000],['firearrow',15]]},
- goblin:{name:'ゴブリンの鍛冶屋',hint:'ゴブリン軍団を撃退するか、ボスを2体倒すか、8日目になると来る',col:'#7a9a4a',cond:f=>f.events.goblins||bossN(f)>=2||f.dayCount>=7,lines:['助けてくれてありがとな！道具ならまかせろ。'],
+ goblin:{name:'ゴブリンの鍛冶屋',hint:'ゴブリン軍団を撃退するか、ボスを2体倒すか、8日目になると来る',col:'#7a9a4a',cond:f=>f.events.goblins||bossN(f)>=2,lines:['助けてくれてありがとな！道具ならまかせろ。'],
   shop:[['rocketboots',50000],['feralclaw',30000],['hermes',40000],['cloudbottle',40000],['shield',30000]]},
- wizard:{name:'魔法使い',hint:'ハードモードになるか、ボスを3体倒すか、10日目になると来る',col:'#5a5ad0',cond:f=>f.hm||bossN(f)>=3||f.dayCount>=9,lines:['ふぉっふぉっ、魔法の道具が欲しいかね？'],
+ wizard:{name:'魔法使い',hint:'ハードモードになるか、ボスを3体倒すと来る',col:'#5a5ad0',cond:f=>f.hm||bossN(f)>=3,lines:['ふぉっふぉっ、魔法の道具が欲しいかね？'],
   shop:[['lmana',250],['crystalball',10000],['missile',15000],['spelunker',1000]]},
- skymage:{name:'空の魔導士',sky:1,hint:'天空にたどり着くと来る（天空の町に住む）',col:'#8fc8ff',cond:f=>f.skyVisited,
+ skymage:{name:'空の魔導士',sky:1,hint:'天空にたどり着くと来る（空き家があれば住む）',col:'#8fc8ff',cond:f=>f.skyVisited,
   lines:['ようこそ、天空の町へ。ここは風と雲の国だよ。','浮島の天空の家には、宝箱が眠っているんだ。','天竜の笛を空の上で吹くと…天空の竜が目を覚ます。準備は万全にね。'],
   shop:[['sunplate',30],['cloud',10],['feather',100],['starfury',8000],['horseshoe',20000],['balloon',20000],['cloudbottle',30000]]},
  angel:{name:'天使',sky:1,hint:'空の魔導士が来たあと、天空にいると来る',col:'#fff0b0',cond:f=>f.skyVisited&&f.npcs.skymage,
@@ -1065,7 +1065,7 @@ function gen(){
   for(let dx=-TW;dx<=TW;dx++){const th=Math.max(4,((1-Math.abs(dx)/(TW+6))*11+R()*2)|0);
    for(let dy=0;dy<th;dy++){const x=TX+dx,y=TY+dy;set(x,y,dy===0?T.GRASS:dy<3?T.DIRT:T.CLOUD)}
    for(let y=TY-12;y<TY;y++)if(get(TX+dx,y)===T.CLOUD)set(TX+dx,y,0)}
-  skyHouse(TX-34,TY);skyHouse(TX+12,TY);
+  /* 天空の家は生成しない */
   for(const lx of [TX-50,TX-12,TX+40])set(lx,TY-1,T.TORCH);
   // 雲の橋：浮島と町を西から東へつなぐ（8マスおきの雲の足場）
   const pts=SKYISL.map(([x,y])=>({x,y,w:28})).concat([{x:TX,y:TY,w:TW}]).sort((a,b)=>a.x-b.x);
@@ -2384,7 +2384,7 @@ function npcTick(){
  const rooms=findRooms();
  const used=new Set(npcs.filter(n=>n.home).map(n=>n.home));
  // 宿無しNPCを家へ
- const roomOk=(k,r)=>!!NPCS[k].sky===(r.y<LAYER.SKY);   // 天空のNPCは天空の家、地上のNPCは地上の家
+ const roomOk=(k,r)=>true;   // どのNPCもどの家にも住める
  for(const n of npcs)if(!n.home||!rooms.some(r=>r.key===n.home)){const r=rooms.find(r=>!used.has(r.key)&&roomOk(n.kind,r));if(r){n.home=r.key;used.add(r.key);n.x=r.x*TS;n.y=r.y*TS-n.h;announceAll(NPCS[n.kind].name+'が家に住みついた')}else n.home=null}
  // 新しいNPC
  const pl=[me,...Object.values(players)];const agg={money:Math.max(...pl.map(p=>p.money||0)),maxhp:Math.max(...pl.map(p=>p.maxhp||100))};
