@@ -1025,11 +1025,8 @@ function gen(){
   const w=28;
   for(let dx=-w;dx<=w;dx++){const th=Math.max(0,(1-Math.abs(dx)/w)*10+n1(dx/4,cx)*3)|0;
    for(let dy=0;dy<th;dy++){const x=cx+dx,y=cy+dy;set(x,y,dy===0?T.GRASS:dy<3?T.DIRT:T.CLOUD)}}
-  // 天空の家
-  const hx=cx-6,hy=cy-8;
-  for(let x=hx;x<hx+12;x++)for(let y=hy;y<cy;y++){const e=x===hx||x===hx+11||y===hy;set(x,y,e?T.SUNPLATE:0);setw(x,y,WL.SUN)}
-  set(hx,cy-1,0);set(hx,cy-2,0);set(hx,cy-3,T.DOOR);set(hx,cy-2,T.DOOR);set(hx,cy-1,T.DOOR);
-  makeChest(hx+6,cy-1,T.SKYCHEST,'sky',rnd);set(hx+3,cy-4,T.TORCH);
+  // 天空の家は生成しない（宝箱だけ置く）
+  makeChest(cx,cy-1,T.SKYCHEST,'sky',rnd);
   tree(cx+14,cy,rnd);
  }
  // ---- ダンジョン ----
