@@ -3244,7 +3244,7 @@ function bindStick(el,s,vis){
   s.x=dx;s.y=dy;const km=r.width<100?18:45;knob.style.transform='translate('+dx*km+'px,'+dy*km+'px)'};
  let t0=0,x0=0,y0=0,far=false;
  el.addEventListener('pointerdown',e=>{e.preventDefault();if(id!==null)return;id=e.pointerId;t0=performance.now();x0=e.clientX;y0=e.clientY;far=false;try{el.setPointerCapture(id)}catch(_){}s.on=true;
-  if(vis!==el){const z=el.getBoundingClientRect();vis.style.left=(e.clientX-z.left-75)+'px';vis.style.bottom='auto';vis.style.top=(e.clientY-z.top-75)+'px';el.classList.add('on')}set(e)});
+  if(vis!==el){el.classList.add('on')}set(e)}); // スティックは固定位置（コマンド入力のため動かさない）
  el.addEventListener('pointermove',e=>{if(e.pointerId===id){if(Math.hypot(e.clientX-x0,e.clientY-y0)>14)far=true;set(e)}});
  const end=e=>{if(e.pointerId!==id)return;
   // 短く軽いタップはスティックではなく「画面タップ」（置く・掘る）として扱う
