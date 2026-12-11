@@ -1636,23 +1636,23 @@ function pvpHurt(m){
 }
 // 技データ：s=発生 a=持続 r=硬直（フレーム）、box=[体の中心からの前方距離, 足元からの高さ, 幅, 高さ]（右向き基準）
 const MOVES={
- jab1:{hs:14,s:2,a:2,r:7,m:.8,kb:.6,box:[4,-40,30,16],cancel:7},
- jab2:{hs:14,s:4,a:2,r:9,m:.9,kb:.7,box:[6,-40,36,16],cancel:8},
- jab3:{hs:22,s:6,a:3,r:16,m:1.4,kb:2,fin:1,box:[8,-32,40,20]},
- ftilt:{hs:22,s:8,a:3,r:16,m:1.2,kb:1.6,box:[8,-34,46,20]},
+ jab1:{hs:14,s:2,a:3,r:6,m:.8,kb:.6,box:[2,-42,34,20],cancel:7},
+ jab2:{hs:14,s:3,a:3,r:8,m:.9,kb:.7,box:[4,-42,40,20],cancel:8},
+ jab3:{hs:22,s:5,a:3,r:14,m:1.4,kb:2,fin:1,tip:10,box:[6,-34,44,24]},
+ ftilt:{hs:22,s:7,a:4,r:15,m:1.2,kb:1.6,box:[6,-36,50,24]},
  utilt:{hs:30,s:5,a:5,r:10,m:1.1,kb:1,lv:3.5,box:[-12,-84,46,62]},
  dtilt:{hs:42,hsE:90,s:6,a:3,r:17,m:1,kb:.5,box:[6,-12,48,14]},
  // スマッシュ（ため量で威力が最大1.6倍）
- nsmash:{hs:26,s:18,a:4,r:24,m:1.2,kb:1.2,gb:1,box:[6,-40,24,18]},
- fsmash:{hs:30,s:14,a:3,r:30,m:2,kb:2.6,tip:14,box:[8,-40,56,20]},
- usmash:{hs:32,lv:11,s:11,a:5,r:32,m:1.8,kb:2.2,box:[-16,-100,44,64]},
- dsmash:{hs:30,s:10,a:6,r:28,m:1.5,kb:1.6,box:[-58,-20,116,22]},
+ nsmash:{hs:26,s:12,a:4,r:24,m:1.2,kb:1.2,gb:1,box:[4,-42,28,22]},
+ fsmash:{hs:30,s:13,a:3,r:28,m:2,kb:2.6,tip:17,box:[6,-42,60,24]},
+ usmash:{hs:32,lv:11,s:11,a:5,r:26,m:1.8,kb:2.2,gb:1,box:[-18,-102,48,68]},
+ dsmash:{hs:30,s:10,a:6,r:26,m:1.5,kb:1.6,box:[-60,-22,120,26]},
  // 空中技（ll=着地隙、sweet=出始めの強いフレーム数、weak=それ以降の威力倍率、multi=多段の間隔）
- nair:{hs:12,s:4,a:12,r:8,ll:6,m:.45,kb:.5,multi:4,box:[-30,-56,60,60]},
- fair:{hs:26,s:6,a:6,r:12,ll:16,m:1.8,kb:2,sweet:2,weak:.28,box:[4,-44,26,22]},
+ nair:{hs:12,s:4,a:12,r:8,ll:6,m:.6,kb:.5,multi:4,sweet:4,weak:.6,box:[-32,-58,64,64]},
+ fair:{hs:26,s:6,a:6,r:12,ll:12,m:1.8,kb:2,sweet:2,weak:.5,box:[2,-46,30,26]},
  bair:{hs:28,s:7,a:7,r:12,ll:12,m:1.5,kb:1.9,sweet:3,weak:.5,box:[8,-42,30,20]},
  uair:{hs:26,lv:7,s:5,a:6,r:10,ll:8,m:1,kb:1,box:[-28,-86,56,40]},
- dair:{hs:30,hsE:60,s:16,a:8,r:10,ll:20,m:1.5,kb:1,sweet:3,weak:.5,box:[-14,-14,28,30]}};
+ dair:{hs:30,hsE:60,s:11,a:6,r:10,ll:16,m:1.5,kb:1,sweet:2,weak:.5,box:[-16,-16,32,34]}};
 const ovR=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function tipBox(sw,M){const b=moveBox(sw,M),t=M.tip;return sw.dir>0?{x:b.x+b.w-t,y:b.y,w:t,h:b.h}:{x:b.x,y:b.y,w:t,h:b.h}}
 // 技のエフェクト（衝撃波・岩のトゲ）
