@@ -1374,7 +1374,9 @@ function hurt(dmg,why,dirx,ignoreDef,src,opt){
  let d=ignoreDef?dmg:opt&&opt.pvp?Math.max(1,Math.round(dmg*100/(100+stat.def*2))):Math.max(1,Math.round(dmg-stat.def/2));   // 対人戦の防御は割合式     // [T] 防御の半分を引く
  me.hp-=d;me.iframes=opt&&opt.pvp?0:CFG.IFRAMES;me.calm=0;me.hurtT=12;
  popText(me.x+PW/2,me.y,'-'+d,'#ff5050',true);sfx('hurt');shake(Math.min(8,2+d/8));flash=8;
- if(dirx!=null&&dirx!==0&&!stat.noKB){me.vx=dirx*4.5;me.vy=-3.5}                // [T] 固定のノックバック
+ if(dirx!=null&&dirx!==0&&!stat.noKB){me.comboN=(tick-(me.comboT||0)<90)?(me.comboN||0)+1:1;me.comboT=tick;
+  const esc=me.comboN>=5?1.8:1;me.vx=dirx*4.5*esc;me.vy=-3.5*esc;
+  if(me.comboN>=5)popText(me.x+PW/2,me.y-20,'コンボ保険！','#9fd8ff',true)}                // [T] 固定のノックバック
  for(let i=0;i<6;i++)puff(me.x+PW/2,me.y+PH/2,'#c22',1);
  if(me.hp<=0)die(why);
  return d;
