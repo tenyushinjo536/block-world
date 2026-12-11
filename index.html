@@ -2370,6 +2370,7 @@ function npcTick(){
   if(n.atkT>0)n.atkT--;
   if(isHost()&&n.t%50===0){const e=nearestEnemy(n.x+n.w/2,n.y+n.h/2,TS*9);
    if(e){n.atkT=18;n.dir=Math.sign(e.x-n.x)||1;damageEnemy(e,NPC_ATK[n.kind]||10,n.dir,2,myId);puff(e.x+e.w/2,e.y+e.h/2,NPCS[n.kind].col,6)}}
+  if(n.party===myId&&me&&me.x!=null){const dx=me.x-n.x;if(Math.abs(dx)>TS*2.5){n.dir=Math.sign(dx);n.x+=Math.sign(dx)*2.2;if(Math.abs(me.y-n.y)>TS*4){n.x=me.x+TS*2;n.y=me.y}}}
   if(n.kind==='angel'){   // 天使はときどき家の近くを飛びまわる
    if(!(n.flyT>0)&&n.t%240===0&&Math.random()<.45){n.flyT=90+(Math.random()*120|0);const hx=n.home!=null?(n.home%W)*TS:n.x;n.fdir=Math.abs(n.x-hx)>TS*8?Math.sign(hx-n.x):(Math.random()<.5?-1:1)}
    if(n.flyT>0){n.flyT--;n.vx=n.fdir*1.1;n.vy=Math.sin(n.t*.07)*.5-.08;const ox=n.x;n.x+=n.vx;if(boxHitN(n.x,n.y,n.w,n.h)){n.x=ox;n.fdir*=-1}const oy=n.y;n.y+=n.vy;if(boxHitN(n.x,n.y,n.w,n.h))n.y=oy;n.dir=n.fdir;continue}}
@@ -3082,6 +3083,9 @@ function openNPC(n){
  npcOpen=n;const d=NPCS[n.kind];
  $('npcname').textContent=d.name;$('npctext').textContent=d.lines[Math.random()*d.lines.length|0];
  const b=[];
+ if(n.party===myId)b.push(['パーティーを抜ける',()=>{n.party=null;$('npctext').textContent='またいつでも声をかけてね。'}]);
+ else if(n.party)b.push(['パーティー中（他の人）',()=>{$('npctext').textContent='今は他の人と一緒なんだ。'}]);
+ else b.push(['パーティーに誘う',()=>{n.party=myId;$('npctext').textContent='いいよ、一緒に行こう！'}]);
  if(d.shop)b.push(['ショップ',()=>openShop(n)]);
  if(d.nurse){const cost=(me.maxhp-me.hp)*20;b.push([me.hp<me.maxhp?'治療（'+moneyStr(cost)+'）':'治療',()=>{if(me.hp>=me.maxhp){$('npctext').textContent='元気そうね。';return}if(me.money<cost){$('npctext').textContent='お金が足りないわ。';return}me.money-=cost;me.hp=me.maxhp;me.fire=0;sfx('drink');$('npctext').textContent='はい、元通り。'}])}
  // 依頼 [A]
