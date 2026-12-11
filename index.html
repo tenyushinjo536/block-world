@@ -3085,7 +3085,10 @@ function openNPC(n){
  const b=[];
  if(n.party===myId)b.push(['パーティーを抜ける',()=>{n.party=null;$('npctext').textContent='またいつでも声をかけてね。'}]);
  else if(n.party)b.push(['パーティー中（他の人）',()=>{$('npctext').textContent='今は他の人と一緒なんだ。'}]);
- else b.push(['パーティーに誘う',()=>{n.party=myId;$('npctext').textContent='いいよ、一緒に行こう！'}]);
+ else b.push(['パーティーに誘う',()=>{
+   const cnt=1+npcs.filter(x=>x.party===myId).length+(pal&&!pal.down?1:0);
+   if(cnt>=4){$('npctext').textContent='パーティーがいっぱいだよ（自分含めて4人まで）。';return}
+   n.party=myId;$('npctext').textContent='いいよ、一緒に行こう！'}]);
  if(d.shop)b.push(['ショップ',()=>openShop(n)]);
  if(d.nurse){const cost=(me.maxhp-me.hp)*20;b.push([me.hp<me.maxhp?'治療（'+moneyStr(cost)+'）':'治療',()=>{if(me.hp>=me.maxhp){$('npctext').textContent='元気そうね。';return}if(me.money<cost){$('npctext').textContent='お金が足りないわ。';return}me.money-=cost;me.hp=me.maxhp;me.fire=0;sfx('drink');$('npctext').textContent='はい、元通り。'}])}
  // 依頼 [A]
